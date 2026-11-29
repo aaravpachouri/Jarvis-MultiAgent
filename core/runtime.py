@@ -787,6 +787,14 @@ class AgentRuntime:
     def get_task_result(self, task_id: str) -> TaskResult | None:
         return self._task_results.get(task_id)
 
+    def _capability_hint(self, wanted: Any) -> str:
+        """Name what IS available so a failed handoff says how to fix the request."""
+        try:
+            available = sorted({str(c) for spec in self.registry.list(enabled_only=True) if spec.enabled and spec.agent_id in self._handlers for c in spec.capabilities})
+        except Exception:
+            return ""
+        return ". Available capabilities: " + ", ".join(available) if available else ""
+
     def _resolve_agent(self, request: TaskRequest) -> AgentSpec:
         if request.target_agent_id:
             return self.registry.get(request.target_agent_id)
@@ -795,6 +803,7 @@ class AgentRuntime:
             raise NoCapableAgentError(
                 "No executable agent matches all requested capabilities: "
                 + ", ".join(request.capabilities)
+                + self._capability_hint(request.capabilities)
             )
         # Registry ordering is stable. This is an initial deterministic dispatcher;
         # later phases can add live latency/load-aware selection without changing contracts.

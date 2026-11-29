@@ -6,6 +6,7 @@ context. It does not pretend to execute tasks or require a model/search service.
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 from typing import Any, Mapping
 
 from core.action_scope import action_scope
@@ -92,6 +93,13 @@ class PlannerAgent:
             assumptions.append("Available resources were not specified; confirm ownership, tools and access before execution.")
 
         parallel_groups = self._parallel_groups(steps)
+        for step in steps:
+            step["effort"] = self._effort_for(step["title"])
+        critical_path = self._critical_path(steps)
+        for step in steps:
+            step["on_critical_path"] = step["id"] in critical_path
+        self._apply_schedule(steps, parallel_groups, supplied.get("start_date"), deadline)
+        next_action = next((s for s in steps if not s["depends_on"]), steps[0] if steps else None)
         return {
             "goal": goal,
             "plan_basis": plan_basis,
@@ -104,9 +112,61 @@ class PlannerAgent:
             "success_criteria": success_criteria,
             "risks": risks,
             "assumptions": assumptions,
+            "critical_path": critical_path,
+            "next_action": (
+                {"id": next_action["id"], "title": next_action["title"], "deliverable": next_action["deliverable"]}
+                if next_action else None
+            ),
             "execution_status": "plan_only_not_executed",
             "summary": f"Planner created a {len(steps)}-step plan for: {goal}",
         }
+
+    @staticmethod
+    def _effort_for(title: str) -> str:
+        """Rough size so the user can see where the time goes (small/medium/large)."""
+        text = title.casefold()
+        if any(w in text for w in ("full-length", "implement", "build", "develop", "research", "migrate", "week ")):
+            return "large"
+        if any(w in text for w in ("define", "clarify", "inventory", "final review", "baseline", "document", "record")):
+            return "small"
+        return "medium"
+
+    @staticmethod
+    def _critical_path(steps: list[dict[str, Any]]) -> list[int]:
+        """Longest dependency chain; these steps set the minimum plan length."""
+        by_id = {s["id"]: s for s in steps}
+        best: dict[int, list[int]] = {}
+
+        def chain(step_id: int) -> list[int]:
+            if step_id in best:
+                return best[step_id]
+            deps = by_id[step_id]["depends_on"]
+            longest = max((chain(d) for d in deps), key=len, default=[])
+            best[step_id] = longest + [step_id]
+            return best[step_id]
+
+        return max((chain(i) for i in by_id), key=len, default=[])
+
+    @staticmethod
+    def _apply_schedule(steps: list[dict[str, Any]], groups: list[list[int]], start: Any, deadline: str) -> None:
+        """Spread dependency layers evenly between ISO start_date and deadline.
+
+        Only runs when both are valid ISO dates (YYYY-MM-DD) and the deadline is
+        not before the start; otherwise no dates are invented.
+        """
+        try:
+            first = date.fromisoformat(str(start).strip()[:10])
+            last = date.fromisoformat(str(deadline).strip()[:10])
+        except (TypeError, ValueError):
+            return
+        if last < first or not groups:
+            return
+        span = (last - first).days
+        by_id = {s["id"]: s for s in steps}
+        for index, group in enumerate(groups, start=1):
+            due = first + timedelta(days=round(span * index / len(groups)))
+            for step_id in group:
+                by_id[step_id]["due_by"] = due.isoformat()
 
     @staticmethod
     def _parallel_groups(steps: list[dict[str, Any]]) -> list[list[int]]:
