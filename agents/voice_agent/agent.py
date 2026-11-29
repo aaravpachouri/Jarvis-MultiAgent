@@ -3082,10 +3082,22 @@ class VoiceAgent:
                     lines.extend([f"Planner — Action Plan: {goal}", ""])
                 else:
                     lines.extend(["Planner — Action Plan", ""])
+                nxt = output.get("next_action")
+                if isinstance(nxt, dict) and nxt.get("title"):
+                    lines.extend([f"Start here: {nxt['title']}", ""])
+                deadline = str(output.get("deadline") or "").strip()
+                if deadline:
+                    lines.extend([f"Deadline: {deadline}", ""])
                 for index, step in enumerate(steps, start=1):
                     if isinstance(step, dict):
                         title = str(step.get("title") or step.get("action") or f"Step {index}").strip()
-                        lines.append(f"{index}. {title}")
+                        tags = [str(step[k]) for k in ("effort",) if step.get(k)]
+                        if step.get("due_by"):
+                            tags.append(f"due {step['due_by']}")
+                        if step.get("on_critical_path") and len(output.get("critical_path") or []) > 1:
+                            tags.append("critical path")
+                        suffix = f" [{', '.join(tags)}]" if tags else ""
+                        lines.append(f"{index}. {title}{suffix}")
                         deliverable = str(step.get("deliverable", "")).strip()
                         verification = str(step.get("verification", "")).strip()
                         dependencies = step.get("depends_on", [])

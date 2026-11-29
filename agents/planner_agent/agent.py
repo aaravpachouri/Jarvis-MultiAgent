@@ -36,6 +36,12 @@ class PlannerAgent:
         resources = self._as_lines(supplied.get("available_resources"))
         success_criteria = self._as_lines(supplied.get("success_criteria"))
         deadline = self._first_text(supplied.get("deadline"), supplied.get("due_date"), "")
+        inferred_deadline = False
+        if not deadline:
+            found = self._infer_deadline(prompt, date.today())
+            if found:
+                deadline, inferred_deadline = found.isoformat(), True
+                supplied.setdefault("start_date", date.today().isoformat())
         explicit_milestones = self._as_lines(supplied.get("milestones"))
         explicit_tasks = self._as_lines(supplied.get("tasks"))
 
@@ -87,6 +93,8 @@ class PlannerAgent:
         assumptions = []
         if not success_criteria:
             assumptions.append("No mission-level success criteria were supplied; confirm the measurable completion conditions before execution.")
+        if inferred_deadline:
+            assumptions.append(f"Deadline {deadline} was read from the request text; the schedule starts today.")
         if not deadline:
             assumptions.append("No deadline was supplied; schedule is based on dependencies and available capacity.")
         if not resources:
@@ -120,6 +128,43 @@ class PlannerAgent:
             "execution_status": "plan_only_not_executed",
             "summary": f"Planner created a {len(steps)}-step plan for: {goal}",
         }
+
+    _MONTHS = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+    }
+
+    @classmethod
+    def _infer_deadline(cls, prompt: str, today: date) -> date | None:
+        """Read a date like "on December 5", "by 5 Dec" or "2026-12-05" from the request.
+
+        A date without a year means its next occurrence on or after today.
+        """
+        iso = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", prompt)
+        if iso:
+            try:
+                return date(int(iso[1]), int(iso[2]), int(iso[3]))
+            except ValueError:
+                return None
+        month_names = "|".join(sorted(cls._MONTHS, key=len, reverse=True))
+        patterns = (
+            (rf"\b({month_names})[a-z]*\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b", False),
+            (rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({month_names})[a-z]*\b", True),
+        )
+        for pattern, day_first in patterns:
+            match = re.search(pattern, prompt, re.IGNORECASE)
+            if not match:
+                continue
+            month_text, day_text = (match[2], match[1]) if day_first else (match[1], match[2])
+            month = cls._MONTHS[month_text.lower()[:4] if month_text.lower()[:4] in cls._MONTHS else month_text.lower()[:3]]
+            try:
+                found = date(today.year, month, int(day_text))
+                if found < today:
+                    found = date(today.year + 1, month, int(day_text))
+            except ValueError:
+                return None
+            return found
+        return None
 
     @staticmethod
     def _effort_for(title: str) -> str:

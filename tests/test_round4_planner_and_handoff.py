@@ -54,3 +54,34 @@ def test_no_capable_agent_error_lists_available_capabilities():
     message = str(exc.value)
     assert "teleportation" in message
     assert "Available capabilities:" in message
+
+
+from datetime import date
+
+from agents.voice_agent.agent import VoiceAgent
+
+
+def test_deadline_is_read_from_request_text():
+    infer = PlannerAgent._infer_deadline
+    today = date(2026, 11, 29)
+    assert infer("Make a plan for my SAT on December 5", today) == date(2026, 12, 5)
+    assert infer("finish by 5th Dec please", today) == date(2026, 12, 5)
+    assert infer("due 2027-01-09", today) == date(2027, 1, 9)
+    assert infer("exam on Sept 3", today) == date(2027, 9, 3)  # next occurrence
+    assert infer("Plan my week", today) is None
+    assert infer("on Feb 31", today) is None
+
+
+def test_prompt_deadline_gives_dated_steps_and_no_missing_deadline_note():
+    plan = _plan("Make a 4-week plan to prepare for my exam on December 5")
+    assert plan["deadline"] is not None
+    assert plan["steps"][-1].get("due_by") == plan["deadline"]
+    assert not any("No deadline" in a for a in plan["assumptions"])
+
+
+def test_rendered_plan_shows_start_here_effort_and_due_dates():
+    plan = _plan("Prepare for the SAT in a 4-week study plan", start_date="2026-11-30", deadline="2026-12-28")
+    text = VoiceAgent._render_output(plan)
+    assert text.splitlines()[2].startswith("Start here:")
+    assert "Deadline: 2026-12-28" in text
+    assert "due 2026-12-28" in text and "critical path" in text
