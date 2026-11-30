@@ -189,6 +189,9 @@ class MemoryNotesAgent:
             for suffix in ("ing", "ed", "es", "s"):
                 if len(word) > len(suffix) + 3 and word.endswith(suffix):
                     word = word[: -len(suffix)]
+                    # "submitting" -> "submitt" -> "submit", "planned" -> "plann" -> "plan"
+                    if suffix in ("ing", "ed") and len(word) > 4 and word[-1] == word[-2] and word[-1] not in "aeioulsz":
+                        word = word[:-1]
                     break
             terms.add(word)
         return terms

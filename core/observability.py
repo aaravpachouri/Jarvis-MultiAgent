@@ -25,7 +25,7 @@ def read_task_history(path: str | Path, *, limit: int = 20) -> dict[str, Any]:
     malformed_lines = 0
     if source.exists():
         try:
-            with source.open("r", encoding="utf-8") as handle:
+            with source.open("r", encoding="utf-8", errors="replace") as handle:
                 for line in handle:
                     if not line.strip():
                         continue
