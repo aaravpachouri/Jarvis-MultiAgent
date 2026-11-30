@@ -21,7 +21,7 @@ class MemoryNotesAgent:
         r"^\s*(?:please\s+)?(?:remember(?:\s+that|\s+for\s+later)?|"
         r"save(?:\s+this)?(?:\s+note)?|add\s+(?:a\s+)?note|"
         r"make\s+a\s+note|note\s+this|write\s+this\s+down|"
-        r"store\s+this\s+note)\s*[:,-]?\s*",
+        r"store\s+this\s+note|jot\s+(?:this\s+)?down|keep\s+in\s+mind(?:\s+that)?)\s*[:,-]?\s*",
         re.I,
     )
     _SENSITIVE = re.compile(
@@ -136,6 +136,14 @@ class MemoryNotesAgent:
             r"(?:my\s+)?(?:saved\s+)?notes\b", text, re.I,
         ) or re.search(r"\bwhat have you remembered\b", text, re.I):
             return "list", ""
+        reminder = re.match(
+            r"^\s*(?:please\s+)?(?:remind\s+me|don'?t\s+let\s+me\s+forget)\s+"
+            r"(?:to\s+|that\s+|about\s+)?(.+)$", text, re.I,
+        )
+        if reminder:
+            body = reminder.group(1).strip().strip("\"' ")
+            if body:
+                return "save", f"Reminder: {body}"
         match = cls._SAVE_PREFIX.match(text)
         if match:
             content = text[match.end():].strip().strip("\"' ")
