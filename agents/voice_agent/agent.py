@@ -16,6 +16,7 @@ from core.contracts import TaskRequest, TaskResult, TaskStatus
 from core.action_scope import action_scope
 from core.workflow import DependencyWorkflow, WorkflowStep, WorkflowStepStatus
 from core.router import CapabilityRouter
+from core import presentation
 from core.capability_match import best_capability_for_agent
 from .model_client import ModelClientError, OpenAICompatibleClient
 
@@ -226,13 +227,16 @@ class VoiceAgent:
                     response = await self._synthesize_search_response(prompt, output)
                 else:
                     response = output if isinstance(output, str) else self._render_output(output)
+                if target.agent_id == "research.athena" and isinstance(response, str):
+                    response = presentation.format_research(response)
+                elif target.agent_id == "documentation.scribe" and isinstance(response, str):
+                    response = presentation.format_scribe(response)
                 if target.agent_id in {"documentation.scribe", "planning.planner", "research.athena", "memory.notes"}:
-                    response = f"Specialist executed: {target.name} ({target.agent_id})\n\n{response}"
+                    response = f"{presentation.specialist_header(target.name)}\n\n{response}"
                 self._remember(prompt, response)
                 return response
-            response = (
-                f"{target.name} couldn't complete the task. Status: {child.status.value}. "
-                f"Details: {child.error or child.summary}"
+            response = presentation.friendly_failure(
+                target.name, child.status.value, str(child.error or child.summary or "")
             )
             self._remember(prompt, response)
             return response
@@ -3074,7 +3078,13 @@ class VoiceAgent:
             if isinstance(content, str) and content.strip():
                 return content.strip()
 
+            notes_text = presentation.format_notes(output)
+            if notes_text:
+                return notes_text
+
             steps = output.get("steps")
+            if isinstance(steps, list) and steps:
+                return presentation.format_plan(output)
             if isinstance(steps, list) and steps:
                 lines = []
                 goal = str(output.get("goal", "")).strip()

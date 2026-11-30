@@ -84,4 +84,4 @@ def test_rendered_plan_shows_start_here_effort_and_due_dates():
     text = VoiceAgent._render_output(plan)
     assert text.splitlines()[2].startswith("Start here:")
     assert "Deadline: 2026-12-28" in text
-    assert "due 2026-12-28" in text and "critical path" in text
+    assert "By Mon 28 Dec" in text and "(short)" in text or "(medium)" in text
