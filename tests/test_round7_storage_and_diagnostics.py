@@ -37,7 +37,8 @@ def store(tmp_path, monkeypatch):
 
 def test_store_defaults_to_sqlite_and_creates_private_file(store):
     assert store.backend == "sqlite" and store.health() == {"ok": True, "backend": "sqlite"}
-    assert (store.path.stat().st_mode & 0o077) == 0
+    if os.name != "nt":  # POSIX permission bits are not meaningful on Windows
+        assert (store.path.stat().st_mode & 0o077) == 0
 
 
 def test_upsert_requires_identity_fields(store):
@@ -65,7 +66,7 @@ def test_prompt_is_truncated_to_500_chars(store):
 
 def test_unserializable_result_values_are_stringified_not_fatal(store):
     store.upsert(job("t01", "succeeded", result={"when": Path("/tmp/x"), "s": {1, 2}.__class__}))
-    assert "/tmp/x" in store.get("t01")["result"]["when"]
+    assert store.get("t01")["result"]["when"] == str(Path("/tmp/x"))
 
 
 def test_get_unknown_and_delete_unknown_are_quiet(store):
@@ -137,6 +138,7 @@ def test_half_configured_supabase_gateway_is_refused(tmp_path, monkeypatch):
         MissionStore(tmp_path / "x.db", supabase_function_token="tok")
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows keeps the sqlite file locked, so it cannot be replaced")
 def test_health_reports_failure_type_without_leaking_path(store):
     store.path.unlink()
     store.path.mkdir()
