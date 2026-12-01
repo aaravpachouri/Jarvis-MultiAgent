@@ -53,11 +53,11 @@ Memory saves a reminder and recalls it by topic, showing the saved note itself. 
 
 ### 3. Research, plan, report: three agents in sequence
 
-Athena researches a topic through Scout's search, Planner builds a plan from the sources it found, and Scribe drafts the report. The answer is short: top sources, how far to trust them, the plan, the draft. The recording also shows the other case: when search returns nothing, Jarvis says no sources were found and does not invent a plan.
+Athena researches a topic through Scout's search, Planner builds a plan from the sources it found, and Scribe drafts the report. The answer is short: top sources, how far to trust them, the plan, the draft. The plan keeps the deadline from your request and groups steps by day. The recording shows two live runs: the first with "6-day study plan for my SAT on December 5", the second with the "peer-reviewed studies" wording, which gives loosely related scholarly sources. When search returns nothing, Jarvis says no sources were found and does not invent a plan (covered by tests; the earlier recording showed it live).
 
 [![Demo 3: research, plan, report](docs/demo/03-research-plan-report.png)](docs/demo/03-research-plan-report.mp4)
 
-> **About these recordings.** Demos 1 and 2 were recorded on 1 December 2026 against `main` at commit `25cf966`; demo 3 was re-recorded the same day against `main` at commit `ceb6797` (round 8). All offline, no model key. Demo 3 uses live search (Crossref scholarly index), so some sources are loosely related, and the answer says the sources were not opened or verified. The second run in demo 3 is a real run where search returned nothing. The technical-details section of each answer is cut from the recording for length; it prints in a real run. Demo 3 predates round 9, so its plan does not show the request deadline or day-by-day grouping that the chain now produces.
+> **About these recordings.** Demos 1 and 2 were recorded on 1 December 2026 against `main` at commit `25cf966`; demo 3 was re-recorded the same day against `main` at commit `4175c13` (round 9). All offline, no model key. Demo 3 uses live search, so sources are web results and scholarly records, and the answer says they were not opened or verified. The technical-details section of each answer is cut from the recording for length; it prints in a real run.
 
 ## The agents
 
