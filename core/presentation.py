@@ -6,7 +6,7 @@ output into short, scannable text: the answer first, technical detail last.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Mapping
 
 _GENERIC_DELIVERABLES = {
@@ -148,6 +148,80 @@ def chain_topic(prompt: str) -> str:
     return text[:120] if text else (str(prompt or "").strip()[:120] or "your topic")
 
 
+_MONTHS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+           "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+_MONTH_NAMES = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec"
+
+
+def extract_deadline(prompt: str, today: date | None = None) -> date | None:
+    """Read a date from the request: 2026-12-05, 'December 5, 2026', 'Dec 5', '5 December'.
+
+    A date without a year means its next occurrence on or after today.
+    """
+    today = today or date.today()
+    text = str(prompt or "")
+    iso = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", text)
+    if iso:
+        try:
+            return date(int(iso[1]), int(iso[2]), int(iso[3]))
+        except ValueError:
+            return None
+    patterns = (
+        (rf"\b({_MONTH_NAMES})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b", False),
+        (rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({_MONTH_NAMES})\.?(?:,?\s+(\d{{4}}))?\b", True),
+    )
+    for pattern, day_first in patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if not match:
+            continue
+        month_text, day_text = (match[2], match[1]) if day_first else (match[1], match[2])
+        month = _MONTHS[month_text.lower()[:3]]
+        try:
+            if match[3]:
+                return date(int(match[3]), month, int(day_text))
+            found = date(today.year, month, int(day_text))
+            return found if found >= today else date(today.year + 1, month, int(day_text))
+        except ValueError:
+            return None
+    return None
+
+
+def chain_constraints(prompt: str, today: date | None = None) -> dict[str, Any]:
+    """Concrete constraints in the original request that the plan must keep.
+
+    Returns deadline (ISO or ''), start_date (ISO), days (a requested N-day length or 0),
+    constraints (plain sentences for the Planner and Scribe) and notes (what was assumed).
+    """
+    today = today or date.today()
+    text = re.sub(r"\s+", " ", str(prompt or "")).strip()
+    constraints: list[str] = []
+    notes: list[str] = []
+    deadline = extract_deadline(text, today)
+    days = 0
+    length = re.search(r"\b(\d{1,2})[- ]days?\b(?!\s+(?:a|per|each|every)\b)", text, re.IGNORECASE)
+    if length and 1 <= int(length[1]) <= 60:
+        days = int(length[1])
+    deadline_iso = ""
+    if deadline and deadline < today:
+        notes.append(f"The date in your request ({deadline.isoformat()}) has already passed, so the plan has no dates.")
+        constraints.append(f"Deadline {deadline.isoformat()} has already passed")
+        deadline = None
+    if deadline:
+        deadline_iso = deadline.isoformat()
+        constraints.append(f"Deadline: {deadline_iso} ({friendly_date(deadline_iso)})")
+    elif days:
+        deadline_iso = (today + timedelta(days=days - 1)).isoformat()
+        constraints.append(f"Requested length: {days} days, starting today")
+        notes.append(f"No date was given, so the {days}-day plan runs from today to {friendly_date(deadline_iso)}.")
+    for hours in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?)\s*(?:a|per|each|every)\s*(day|week)\b", text, re.IGNORECASE):
+        constraints.append(f"Time available: {hours[1]} {hours[2].lower()} per {hours[3].lower()}")
+    focus = re.search(r"\b(?:focus(?:ing)? on|especially|mainly|mostly)\s+([^,.;]{3,60})", text, re.IGNORECASE)
+    if focus:
+        constraints.append(f"Focus on {focus[1].strip()}")
+    return {"deadline": deadline_iso, "start_date": today.isoformat() if deadline_iso else "",
+            "days": days, "constraints": constraints, "notes": notes}
+
+
 def _first_sentence(snippet: str, limit: int = 200) -> str:
     return re.split(r"(?<=[.!?])\s", (snippet or "").strip())[0][:limit].strip()
 
@@ -162,7 +236,8 @@ def research_summary(topic: str, sources: list, evidence_level: str = "") -> str
     return summary + " These are search results that were not independently verified."
 
 
-def format_chain(topic: str, sources: list, plan: Any, report: str, technical: str, failed_queries: int = 0) -> str:
+def format_chain(topic: str, sources: list, plan: Any, report: str, technical: str, failed_queries: int = 0,
+                 request_notes: list | None = None) -> str:
     """Research -> plan -> report answer: findings, plan and draft first, audit detail last."""
     shown = [s for s in sources if isinstance(s, dict)]
     lines = [f"Research, plan and report: {topic}", "", "What I found:"]
@@ -181,6 +256,10 @@ def format_chain(topic: str, sources: list, plan: Any, report: str, technical: s
     if failed_queries:
         lines.append(f"{failed_queries} of the searches failed, so coverage is partial.")
     lines.extend(["", "## Plan", ""])
+    for note in request_notes or []:
+        lines.append(f"Note: {note}")
+    if request_notes:
+        lines.append("")
     lines.append(format_plan(plan) if isinstance(plan, Mapping) else str(plan).strip())
     lines.extend(["", "## Report draft", "", format_scribe(report)])
     lines.extend(["", "--- Technical details ---", technical.strip()])

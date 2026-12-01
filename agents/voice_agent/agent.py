@@ -1950,6 +1950,7 @@ class VoiceAgent:
                     snippet = str(source.get("snippet", "")).strip()
                     source_material.append(f"Source: {title}; URL: {url}; snippet (not independently verified): {snippet}")
 
+        request_facts = presentation.chain_constraints(prompt)
         plan_tasks = [f"Read: {str(src.get('title') or src.get('url')).strip()}" for src in source_list[:3]
                       if str(src.get("title") or src.get("url") or "").strip()]
         plan_tasks += [
@@ -1962,10 +1963,12 @@ class VoiceAgent:
             agent_id="planning.planner",
             capabilities=("planning.breakdown",),
             context={"workstream": "planning", "workflow": "research_plan_report", "stage": 2,
-                     "goal": topic, "tasks": plan_tasks,
+                     "goal": topic, "tasks": plan_tasks, "sequential": True,
+                     "deadline": request_facts["deadline"], "start_date": request_facts["start_date"],
                      "original_request": prompt, "research_findings": research_text[:12000],
                      "source_material": source_material,
-                     "constraints": ["Do not treat search snippets as independently verified facts."]},
+                     "constraints": ["Do not treat search snippets as independently verified facts."]
+                                    + request_facts["constraints"]},
             requested_by=context.agent.agent_id,
         )
         if not planning_result.succeeded:
@@ -2002,6 +2005,7 @@ class VoiceAgent:
                      "source_material": source_material + ["Planner output:\n" + planning_text[:8000]],
                      "limitations": [
                          "Research evidence level: " + evidence_level,
+                         *request_facts["constraints"], *request_facts["notes"],
                          "The plan is proposed work; no plan steps were executed by this workflow.",
                          "Scribe creates a draft only and does not write a report file.",
                      ]},
@@ -2036,6 +2040,7 @@ class VoiceAgent:
             topic, source_list,
             planning_output if isinstance(planning_output, dict) else planning_text,
             report_text[:10000], technical, failed_queries,
+            request_facts["notes"] + [c for c in request_facts["constraints"] if not c.startswith(("Deadline", "Requested length"))],
         )
 
     @staticmethod
