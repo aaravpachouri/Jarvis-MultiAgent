@@ -189,6 +189,9 @@ class MemoryNotesAgent:
             for suffix in ("ing", "ed", "es", "s"):
                 if len(word) > len(suffix) + 3 and word.endswith(suffix):
                     word = word[: -len(suffix)]
+                    # "submitting" -> "submitt" -> "submit", "planned" -> "plann" -> "plan"
+                    if suffix in ("ing", "ed") and len(word) > 4 and word[-1] == word[-2] and word[-1] not in "aeioulsz":
+                        word = word[:-1]
                     break
             terms.add(word)
         return terms
@@ -206,17 +209,17 @@ class MemoryNotesAgent:
         exact = [n for n in notes if phrase in n["content"].casefold()]
         exact_ids = {n["id"] for n in exact}
         terms = cls._terms(query)
-        scored: list[tuple[int, str, dict[str, str]]] = []
+        scored: list[tuple[int, str, int, dict[str, str]]] = []
         if terms:
             needed = max(1, -(-2 * len(terms) // 3))
-            for note in notes:
+            for position, note in enumerate(notes):
                 if note["id"] in exact_ids:
                     continue
                 overlap = len(terms & cls._terms(note["content"]))
                 if overlap >= needed:
-                    scored.append((overlap, note["created_at"], note))
-        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        return exact + [item[2] for item in scored]
+                    scored.append((overlap, note["created_at"], position, note))
+        scored.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+        return exact + [item[3] for item in scored]
 
     def _save(self, content: str) -> dict[str, Any]:
         if self._SENSITIVE.search(content):

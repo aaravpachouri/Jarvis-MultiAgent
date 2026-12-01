@@ -194,20 +194,26 @@ class DependencyWorkflow:
         }
         while pending:
             # If a prerequisite failed/blocked, mark descendants blocked without running.
-            blocked_now = []
-            for step_id in pending:
-                deps = self.steps[step_id].depends_on
-                if any(results[dep].status in {WorkflowStepStatus.FAILED, WorkflowStepStatus.BLOCKED}
-                       for dep in deps):
-                    blocked_now.append(step_id)
-            for step_id in blocked_now:
-                results[step_id].status = WorkflowStepStatus.BLOCKED
-                results[step_id].error = "A required dependency did not succeed."
-                if checkpoint_store:
-                    checkpoint_store.save(
-                        workflow_id, fingerprint, step_id, "blocked", error=results[step_id].error
-                    )
-                pending.remove(step_id)
+            # Propagate to a fixpoint so grandchildren are blocked in the same pass.
+            while True:
+                blocked_now = [
+                    step_id for step_id in self.steps
+                    if step_id in pending and any(
+                        results[dep].status in {WorkflowStepStatus.FAILED, WorkflowStepStatus.BLOCKED}
+                        for dep in self.steps[step_id].depends_on)
+                ]
+                if not blocked_now:
+                    break
+                for step_id in blocked_now:
+                    results[step_id].status = WorkflowStepStatus.BLOCKED
+                    results[step_id].error = "A required dependency did not succeed."
+                    if checkpoint_store:
+                        checkpoint_store.save(
+                            workflow_id, fingerprint, step_id, "blocked", error=results[step_id].error
+                        )
+                    pending.remove(step_id)
+            if not pending:
+                break
 
             ready = [step_id for step_id in self.steps
                      if step_id in pending and all(
