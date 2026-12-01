@@ -41,23 +41,23 @@ Each clip is 30 to 35 seconds of a real terminal session against this repo, with
 
 ### 1. A complex multi-agent mission
 
-Planner builds the mission graph, then Forge inspects the whole codebase: 208 files scanned, a verified symbol index of the Python source, and a clear statement of what it did not do (no files changed, no commands run).
+Planner builds the mission graph, then Forge inspects the whole codebase: 226 files scanned, a verified symbol index of the Python source, and a clear statement of what it did not do (no files changed, no commands run).
 
 [![Demo 1: complex mission](docs/demo/01-complex-mission.png)](docs/demo/01-complex-mission.mp4)
 
 ### 2. Memory and planning in one session
 
-Memory saves a reminder and recalls it by topic. Planner then turns "6-day SAT plan, exam on December 5" into dated steps with dependencies, effort sizes and a critical path.
+Memory saves a reminder and recalls it by topic, showing the saved note itself. Planner then turns "6-day SAT plan, exam on December 5" into steps grouped by due day, with a short effort word on each step and a watch-out list.
 
 [![Demo 2: memory and planner](docs/demo/02-memory-and-planner.png)](docs/demo/02-memory-and-planner.mp4)
 
 ### 3. Research, plan, report: three agents in sequence
 
-Athena researches a topic through Scout's search, Planner builds the plan from the findings, and Scribe drafts the report. This run shows the honest-reporting behaviour: search coverage is marked PARTIAL, and the answer states that snippets are discovery leads, not verified evidence.
+Athena researches a topic through Scout's search, Planner builds the plan from the findings, and Scribe drafts the report. This run shows the honest-reporting behaviour: results are labelled as search snippets that were not independently verified, and one query that failed is reported as failed.
 
 [![Demo 3: research, plan, report](docs/demo/03-research-plan-report.png)](docs/demo/03-research-plan-report.mp4)
 
-> **About these recordings.** They were made before the "readable answers" update (round 6), so the plan and research output look denser than they do on `main` today. In demo 3 the web search was rate-limited at the time, so Athena fell back to a scholarly index and some sources were only loosely on topic. The final answer says so. Re-record these with a model key and a working search provider for a cleaner showcase.
+> **About these recordings.** Recorded on 1 December 2026 against `main` at commit `25cf966`, offline, with no model key. Demos 1 and 2 use the readable answer format from round 6. Demo 3 (the multi-agent chain) still prints the full research dump, and its search mixed in some loosely related sources from a scholarly index. The output is shown as it came out, with its limits stated in the text. Making the chain's final answer as short and readable as demos 1 and 2 is a good next step.
 
 ## The agents
 
