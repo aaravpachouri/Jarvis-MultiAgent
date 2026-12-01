@@ -53,11 +53,11 @@ Memory saves a reminder and recalls it by topic, showing the saved note itself. 
 
 ### 3. Research, plan, report: three agents in sequence
 
-Athena researches a topic through Scout's search, Planner builds the plan from the findings, and Scribe drafts the report. This run shows the honest-reporting behaviour: results are labelled as search snippets that were not independently verified, and one query that failed is reported as failed.
+Athena researches a topic through Scout's search, Planner builds a plan from the sources it found, and Scribe drafts the report. The answer is short: top sources, how far to trust them, the plan, the draft. The recording also shows the other case: when search returns nothing, Jarvis says no sources were found and does not invent a plan.
 
 [![Demo 3: research, plan, report](docs/demo/03-research-plan-report.png)](docs/demo/03-research-plan-report.mp4)
 
-> **About these recordings.** Recorded on 1 December 2026 against `main` at commit `25cf966`, offline, with no model key. Demos 1 and 2 use the readable answer format from round 6. Demo 3 (the multi-agent chain) was recorded before round 8 and still shows the old full research dump. Since round 8 the chain prints a short answer (what it found, a plan built from the sources, a report draft, audit details last), and when search finds nothing it says so plainly instead of making a plan. Re-record demo 3 to show the new output.
+> **About these recordings.** Demos 1 and 2 were recorded on 1 December 2026 against `main` at commit `25cf966`; demo 3 was re-recorded the same day against `main` at commit `ceb6797` (round 8). All offline, no model key. Demo 3 uses live search (Crossref scholarly index), so some sources are loosely related, and the answer says the sources were not opened or verified. The second run in demo 3 is a real run where search returned nothing. The technical-details section of each answer is cut from the recording for length; it prints in a real run.
 
 ## The agents
 
