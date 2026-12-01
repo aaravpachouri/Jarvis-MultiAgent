@@ -1,7 +1,7 @@
 # JARVIS MultiAgent
 
 [![CI](https://github.com/aaravpachouri/Jarvis-MultiAgent/actions/workflows/agent-network-ci.yml/badge.svg)](https://github.com/aaravpachouri/Jarvis-MultiAgent/actions/workflows/agent-network-ci.yml)
-![Tests](https://img.shields.io/badge/python%20tests-791%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/python%20tests-840%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **A command center where ten specialist AI agents work as a team.** You ask for something in plain language. JARVIS works out which specialists are needed, hands each one a clear task, collects the results, and gives you one readable answer. It works fully offline, and uses a language model only if you plug one in.
@@ -57,7 +57,7 @@ Athena researches a topic through Scout's search, Planner builds the plan from t
 
 [![Demo 3: research, plan, report](docs/demo/03-research-plan-report.png)](docs/demo/03-research-plan-report.mp4)
 
-> **About these recordings.** Recorded on 1 December 2026 against `main` at commit `25cf966`, offline, with no model key. Demos 1 and 2 use the readable answer format from round 6. Demo 3 (the multi-agent chain) still prints the full research dump, and its search mixed in some loosely related sources from a scholarly index. The output is shown as it came out, with its limits stated in the text. Making the chain's final answer as short and readable as demos 1 and 2 is a good next step.
+> **About these recordings.** Recorded on 1 December 2026 against `main` at commit `25cf966`, offline, with no model key. Demos 1 and 2 use the readable answer format from round 6. Demo 3 (the multi-agent chain) was recorded before round 8 and still shows the old full research dump. Since round 8 the chain prints a short answer (what it found, a plan built from the sources, a report draft, audit details last), and when search finds nothing it says so plainly instead of making a plan. Re-record demo 3 to show the new output.
 
 ## The agents
 
@@ -109,7 +109,7 @@ JARVIS is built to be useful with no API key, and to say plainly when it is not 
 | Athena | Offline analysis of supplied context, source tracking | Adds model synthesis |
 | Open-ended chat | Limited | Yes |
 
-Honest status: every test and every demo here ran in offline mode. The model-backed path is wired in and gated behind a provider key, but the 791 tests do not exercise a live model, and the demos do not show one. Treat model-backed output quality as unmeasured until you try it with your own key.
+Honest status: every test and every demo here ran in offline mode. The model-backed path is wired in and gated behind a provider key, but the 840 tests do not exercise a live model, and the demos do not show one. Treat model-backed output quality as unmeasured until you try it with your own key.
 
 ## Quick start
 
@@ -132,11 +132,11 @@ python dashboard_server.py                                  # dashboard at http:
 ## Tests and CI
 
 ```bash
-python -m pytest -q                       # 791 Python tests
+python -m pytest -q                       # 840 Python tests
 node --test dashboard/tests/*.test.cjs    # dashboard tests
 ```
 
-- **791 Python tests**, all passing on `main`. They cover routing, the runtime and workflow engine (including failed and blocked steps), memory search, planner dates, log recovery, and agent-to-agent handoffs. All run offline with no model key.
+- **840 Python tests**, all passing on `main`. They cover routing, the runtime and workflow engine (including failed and blocked steps), memory search, planner dates, log recovery, and agent-to-agent handoffs. All run offline with no model key.
 - **CI** runs the suite on Ubuntu and Windows on every push and pull request ([workflow](.github/workflows/agent-network-ci.yml)). Windows runs have caught real bugs, such as timestamp ties in note ordering.
 - The test suite was grown in rounds, each one adding harder cases and fixing what they found. The round-by-round story is in the [development log](docs/DEVELOPMENT_LOG.md).
 

@@ -139,6 +139,71 @@ def format_research(text: str) -> str:
     return "\n".join(lines)
 
 
+def chain_topic(prompt: str) -> str:
+    """'Research spaced repetition for exams, then make a plan...' -> 'spaced repetition for exams'."""
+    text = re.sub(r"\s+", " ", str(prompt or "")).strip()
+    text = re.sub(r"^(?:please\s+|can you\s+|could you\s+)?(?:research|investigate|analy[sz]e|compare)\s+", "", text, flags=re.I)
+    text = re.split(r",?\s*(?:and\s+)?\b(?:then|after that|next|finally)\b|[.;!?\n]", text, maxsplit=1, flags=re.I)[0]
+    text = text.strip(" ,:-")
+    return text[:120] if text else (str(prompt or "").strip()[:120] or "your topic")
+
+
+def _first_sentence(snippet: str, limit: int = 200) -> str:
+    return re.split(r"(?<=[.!?])\s", (snippet or "").strip())[0][:limit].strip()
+
+
+def research_summary(topic: str, sources: list, evidence_level: str = "") -> str:
+    """Two plain sentences describing what research found, for the downstream stages."""
+    titles = [str(s.get("title") or s.get("url") or "").strip() for s in sources[:3] if isinstance(s, dict)]
+    titles = [t for t in titles if t]
+    summary = f"Research on {topic}: {len(sources)} source{'s' if len(sources) != 1 else ''} found by web search."
+    if titles:
+        summary += " Top sources: " + "; ".join(titles) + "."
+    return summary + " These are search results that were not independently verified."
+
+
+def format_chain(topic: str, sources: list, plan: Any, report: str, technical: str, failed_queries: int = 0) -> str:
+    """Research -> plan -> report answer: findings, plan and draft first, audit detail last."""
+    shown = [s for s in sources if isinstance(s, dict)]
+    lines = [f"Research, plan and report: {topic}", "", "What I found:"]
+    for src in shown[:3]:
+        title = str(src.get("title") or src.get("url") or "Untitled source").strip()
+        first = _first_sentence(str(src.get("snippet", "")))
+        lines.append(f"- {title}" + (f": {first}" if first else ""))
+        if src.get("url"):
+            lines.append(f"  {src['url']}")
+    if len(shown) > 3:
+        lines.append(f"({len(shown) - 3} more sources are in the technical details below.)")
+    extracted = any(str(s.get("page_content", "")).strip() for s in shown)
+    lines.extend(["", "How far to trust this:",
+                  "Some source text came from the search provider. Still skim the originals before relying on it." if extracted else
+                  "These are search results, not pages Jarvis opened and checked. Read the top one or two before relying on them."])
+    if failed_queries:
+        lines.append(f"{failed_queries} of the searches failed, so coverage is partial.")
+    lines.extend(["", "## Plan", ""])
+    lines.append(format_plan(plan) if isinstance(plan, Mapping) else str(plan).strip())
+    lines.extend(["", "## Report draft", "", format_scribe(report)])
+    lines.extend(["", "--- Technical details ---", technical.strip()])
+    return "\n".join(lines)
+
+
+def format_no_evidence(topic: str, queries: list, failures: list, technical: str) -> str:
+    """Search found nothing: say so plainly. No plan, no report, nothing invented."""
+    lines = [f"Research, plan and report: {topic}", "",
+             "No sources were found, so I stopped here.",
+             "I did not make a plan or a report, because both would have been guesses with nothing to base them on.",
+             "",
+             "Why: web search returned nothing (offline, rate-limited, or no search provider set up).",
+             "What to try: ask again in a few minutes, add a search key, or ask for a plan without the research step.",
+             "", "--- Technical details ---"]
+    if queries:
+        lines.append("Searches tried: " + "; ".join(str(q) for q in queries))
+    if failures:
+        lines.append("Search failures: " + "; ".join(str(f) for f in failures)[:600])
+    lines.extend(["", technical.strip()])
+    return "\n".join(lines)
+
+
 def friendly_failure(name: str, status: str, detail: str) -> str:
     """One calm sentence on what went wrong and what to try."""
     detail = (detail or "").strip()

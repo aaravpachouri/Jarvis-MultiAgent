@@ -1925,6 +1925,22 @@ class VoiceAgent:
         if not research_text:
             return "Sequential workflow stopped: Athena returned no usable research output. Planner and Scribe were not run."
 
+        topic = presentation.chain_topic(prompt)
+        source_list = [src for src in research_sources if isinstance(src, dict)] if isinstance(research_sources, list) else []
+        status_text = str(research_output.get("research_status", "")) if isinstance(research_output, dict) else ""
+        if not source_list and (
+            evidence_level == "no_retrieved_evidence"
+            or status_text == "insufficient_evidence"
+            or "INSUFFICIENT EVIDENCE" in research_text
+        ):
+            # Nothing was retrieved: never turn search queries into plan steps or report bullets.
+            return presentation.format_no_evidence(
+                topic,
+                research_output.get("queries", []) if isinstance(research_output, dict) else [],
+                research_output.get("failures", []) if isinstance(research_output, dict) else [],
+                f"Athena returned no sources. Planner and Scribe were not run.\n\n{research_text[:3000]}",
+            )
+
         source_material = [research_text]
         if isinstance(research_sources, list):
             for source in research_sources[:12]:
@@ -1934,15 +1950,19 @@ class VoiceAgent:
                     snippet = str(source.get("snippet", "")).strip()
                     source_material.append(f"Source: {title}; URL: {url}; snippet (not independently verified): {snippet}")
 
+        plan_tasks = [f"Read: {str(src.get('title') or src.get('url')).strip()}" for src in source_list[:3]
+                      if str(src.get("title") or src.get("url") or "").strip()]
+        plan_tasks += [
+            "Write down the 3 to 5 points you will rely on, and which source each came from",
+            f"Turn those points into a schedule for {topic}",
+            "Check the schedule against the sources before you start",
+        ]
         planning_result = await context.delegate(
-            prompt=(
-                "Create a step-by-step plan for the user's goal using the research findings below. "
-                "Separate supported findings from assumptions and include verification gates.\n\n"
-                f"Original user request: {prompt}\n\nResearch findings:\n{research_text[:12000]}"
-            ),
+            prompt=f"Create a step-by-step plan to act on the research about: {topic}",
             agent_id="planning.planner",
             capabilities=("planning.breakdown",),
             context={"workstream": "planning", "workflow": "research_plan_report", "stage": 2,
+                     "goal": topic, "tasks": plan_tasks,
                      "original_request": prompt, "research_findings": research_text[:12000],
                      "source_material": source_material,
                      "constraints": ["Do not treat search snippets as independently verified facts."]},
@@ -1977,7 +1997,7 @@ class VoiceAgent:
             capabilities=("documentation.write",),
             context={"workstream": "report", "workflow": "research_plan_report", "stage": 3,
                      "original_request": prompt, "title": "Research, Plan, and Recommendations",
-                     "project_summary": research_text[:8000],
+                     "project_summary": presentation.research_summary(topic, source_list, evidence_level),
                      "key_points": plan_steps or [planning_text[:3000]],
                      "source_material": source_material + ["Planner output:\n" + planning_text[:8000]],
                      "limitations": [
@@ -1996,17 +2016,26 @@ class VoiceAgent:
         if not report_text:
             return "Sequential workflow stopped: Scribe returned no usable report draft."
 
-        return (
+        failed_queries = 0
+        if isinstance(research_output, dict):
+            failed_queries = sum(
+                1 for item in research_output.get("query_provenance", []) or []
+                if isinstance(item, dict) and item.get("status") in {"failed", "partial"}
+            )
+        technical = (
             "JARVIS sequential workflow completed: Athena -> Planner -> Scribe\n"
             f"Parent task: {context.task.task_id}\n"
             f"Child tasks: {research_result.task_id}, {planning_result.task_id}, {documentation_result.task_id}\n"
             f"Stage status: Athena={research_result.status.value}, Planner={planning_result.status.value}, "
             f"Scribe={documentation_result.status.value}\n"
             f"Evidence level: {evidence_level}\n\n"
-            f"## Research findings\n{research_text[:6000]}\n\n"
-            f"## Plan\n{planning_text[:6000]}\n\n"
-            f"## Report draft\n{report_text[:10000]}\n\n"
+            f"Athena research output:\n{research_text[:6000]}\n\n"
             "Audit note: these are delegated task results; the report is a draft and the plan was not executed."
+        )
+        return presentation.format_chain(
+            topic, source_list,
+            planning_output if isinstance(planning_output, dict) else planning_text,
+            report_text[:10000], technical, failed_queries,
         )
 
     @staticmethod
