@@ -65,7 +65,9 @@ class PlannerAgent:
         sequential = (
             plan_basis == "steps_extracted_from_request"
             and bool(re.search(r"\b(?:then|after that|once|when completed)\b", prompt, re.IGNORECASE))
-        ) or plan_basis == "timeboxed_goal_decomposition"
+        ) or plan_basis == "timeboxed_goal_decomposition" or (
+            plan_basis == "user_supplied_tasks" and supplied.get("sequential") is True
+        )
         available_agents = supplied.get("available_executable_agents", [])
         if not isinstance(available_agents, list):
             available_agents = []
