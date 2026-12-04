@@ -59,7 +59,37 @@ async def memory_02() -> dict:
     return await _memory("memory_intents_02")
 
 
-SUITES = {"memory_intents_01": memory_01, "memory_intents_02": memory_02}
+def _planner_rows(set_name):
+    rows = []
+    for line in (SETS_DIR / f"{set_name}.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            exp, prompt = (p.strip() for p in line.split("|", 1))
+            rows.append((exp, prompt))
+    return rows
+
+
+async def planner_01() -> dict:
+    from datetime import date
+
+    from agents.planner_agent.agent import PlannerAgent
+
+    rows = _planner_rows("planner_deadlines_01")
+    agent, wrong = PlannerAgent(), []
+    for exp, prompt in rows:
+        out = await _ask(agent, prompt)
+        dl = out.get("deadline")
+        ok = out.get("execution_status") == "plan_only_not_executed" and bool(out.get("steps"))
+        if exp == "none":
+            ok = ok and dl is None
+        else:
+            ok = ok and bool(dl) and dl[5:] == exp and date.fromisoformat(dl) >= date.today()
+        if not ok:
+            wrong.append({"label": exp, "got": dl, "prompt": prompt})
+    n = len(rows)
+    return {"n": n, "correct": n - len(wrong), "accuracy": round((n - len(wrong)) / n, 4), "wrong": wrong}
+
+
+SUITES = {"memory_intents_01": memory_01, "memory_intents_02": memory_02, "planner_deadlines_01": planner_01}
 
 
 def main() -> int:

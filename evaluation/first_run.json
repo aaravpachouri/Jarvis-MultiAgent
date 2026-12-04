@@ -13,6 +13,13 @@
     "n": 39,
     "note": "frozen at first evaluation; never overwritten"
   },
+  "behavior:planner_deadlines_01": {
+    "correct": 10,
+    "first_run_accuracy": 1.0,
+    "kind": "behavior",
+    "n": 10,
+    "note": "frozen at first evaluation; never overwritten"
+  },
   "routing_blind_01": {
     "correct": 111,
     "first_run_accuracy": 0.5842,
