@@ -1,0 +1,39 @@
+save|Remember that Aman's wedding is on the 14th
+save|Note down that the school bus fee went up
+save|Please save a note: bring lab coat on Wednesday
+save|Take a note that the viva is at 11
+save|Keep in mind that I prefer morning classes
+save|Don't forget to email the principal
+save|Jot down that the trip money is due Friday
+save|Write down that my roll number is 27
+save|Add to my notes that Sunday is the mock test
+save|Remind me to renew my passport next month
+save|Put on my list: buy a geometry box
+save|Store that the wifi router is in the hall
+save|Note that my sister's exam starts at 9
+save|Make a note to buy a gift for dad
+save|Remember to pack my charger
+save|Set a reminder to pay the fees
+save|Add eggs to my grocery list
+save|Take note of the new lab timings: 2 to 4
+save|Save this for later: the quiz code is MANGO
+save|Note down my bank branch is in Sector 18
+list|List all my notes
+list|Show me my reminders
+list|What notes do I have saved
+list|Display my saved notes
+list|What reminders do I have
+search|What did I note about the viva
+search|Recall my notes about the dentist
+search|Do you remember when the chemistry practical is
+search|What did I save about my locker
+search|Find my notes on the SAT
+delete|Delete my note about the locker
+delete|Remove the note about the chemistry practical
+delete|Forget my dentist note
+delete|Please erase the note about the SAT
+help|Hi there
+help|Explain photosynthesis
+help|Plan my week
+help|Note
+help|Remember it

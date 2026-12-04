@@ -1,0 +1,254 @@
+planning.planner|Help me divide my time between maths, English and coding this month
+planning.planner|Arrange my study sessions across the next fortnight
+planning.planner|What's the smartest order to do my assignments
+planning.planner|Give me a workout schedule for four weeks
+planning.planner|I want a routine for waking up early and studying
+planning.planner|Make a to-do plan for the weekend
+planning.planner|Lay out the steps to apply to universities abroad
+planning.planner|Create a preparation schedule for my entrance exam
+planning.planner|How should I split my revision between subjects
+planning.planner|Put together a project timeline for my group assignment
+planning.planner|Rank my tasks by urgency
+planning.planner|Chart the stages for building my first app
+planning.planner|Fit my tuition, practice and rest into one weekly plan
+planning.planner|I need milestones for my science exhibition
+planning.planner|What are the steps to get ready for my interview
+planning.planner|Design a learning path for web development
+planning.planner|Map my goals for the next six months
+planning.planner|Help me stay on track with a daily schedule
+planning.planner|Give me a checklist for exam day
+planning.planner|Set up a 21 day habit plan
+planning.planner|Plan my reading so I finish the novel by Sunday
+planning.planner|Help me sort out my priorities this week
+planning.planner|What do I need to do, in order, to organise a cricket tournament
+planning.planner|Develop a savings plan for buying a laptop in June
+planning.planner|Make a weekly meal and gym plan
+planning.planner|Split my thesis into small weekly targets
+planning.planner|Break the big task of cleaning my room into steps
+planning.planner|Pace my syllabus so I finish before the mocks
+research.athena|What causes earthquakes and can they be predicted
+research.athena|Explain why the dinosaurs went extinct
+research.athena|What are the long term effects of caffeine
+research.athena|Look into how electric cars compare to petrol cars
+research.athena|Is it true that humans only use ten percent of their brains
+research.athena|Describe the process of photosynthesis in detail
+research.athena|Give me background on the cold war
+research.athena|How do airplanes stay in the air
+research.athena|What is the evidence on climate change
+research.athena|Why do we need sleep
+research.athena|Compare Android and iOS for students
+research.athena|Which programming language should a beginner learn and why
+research.athena|What are the advantages of online classes versus classroom learning
+research.athena|How does the internet actually work
+research.athena|Tell me about quantum computing and its limits
+research.athena|What is the impact of plastic on oceans
+research.athena|Explain supply and demand with examples
+research.athena|Is homework useful according to studies
+research.athena|Understand the difference between viruses and bacteria
+research.athena|What are the pros and cons of nuclear power
+research.athena|How do black holes form
+research.athena|What does science say about learning styles
+research.athena|Assess the risks of social media addiction
+research.athena|What is gene editing and is it safe
+research.athena|Why is the ocean salty
+research.athena|Review what's known about the benefits of yoga
+research.athena|How did the printing press change society
+search.scout|Find the nearest pharmacy open right now
+search.scout|Look up the release date of the new Marvel movie
+search.scout|What's the current price of a PS5 in India
+search.scout|Find me websites to learn French for free
+search.scout|Search for internship openings in Bangalore
+search.scout|Find the registration link for the olympiad
+search.scout|Where can I watch the match live
+search.scout|Show me the top headlines today
+search.scout|Find a good tutorial for learning Excel
+search.scout|Look up the phone number of the electricity board
+search.scout|Find laptops with good battery life and compare prices
+search.scout|Check the delhi weather tomorrow
+search.scout|Find restaurants near me
+search.scout|Find the syllabus PDF for CBSE class 12
+search.scout|Look for the GitHub repository of Flask
+search.scout|Find the latest version of Node
+search.scout|Search for books about habits
+search.scout|Who is the CEO of Google
+search.scout|Find the timetable for the Delhi metro
+search.scout|Look up the meaning and origin of the word serendipity
+search.scout|Find a coupon for online shopping
+search.scout|Search for hostels in Goa for next month
+search.scout|Find the official JEE Main notification
+search.scout|Where can I download free fonts
+search.scout|Find the documentation for the Python requests module
+search.scout|Check the score of the football match
+documentation.scribe|Write a professional email to my manager about a delay
+documentation.scribe|Draft a message to my landlord about the repair
+documentation.scribe|Write a short speech for the annual day
+documentation.scribe|Turn my rough notes into a polished document
+documentation.scribe|Write a formal letter to the municipal office
+documentation.scribe|Correct the spelling and grammar in my essay
+documentation.scribe|Write a blog post introduction about productivity
+documentation.scribe|Create a project report for my internship
+documentation.scribe|Write a polite follow up message to a recruiter
+documentation.scribe|Draft the agenda for tomorrow's meeting
+documentation.scribe|Summarise this article into three bullet points
+documentation.scribe|Write documentation for my API endpoints
+documentation.scribe|Write a welcome email for new members of my club
+documentation.scribe|Re-write my resume summary
+documentation.scribe|Compose a birthday message for my sister
+documentation.scribe|Draft a statement of purpose paragraph
+documentation.scribe|Write a how to guide for setting up my project
+documentation.scribe|Make my email shorter and clearer
+documentation.scribe|Turn this into a formal announcement
+documentation.scribe|Write a product description for my app
+documentation.scribe|Write a note to the class about the postponed test
+documentation.scribe|Write an executive summary of my findings
+documentation.scribe|Draft a reply declining the offer
+documentation.scribe|Write an abstract for my research paper
+documentation.scribe|Prepare the minutes of the club meeting
+memory.notes|Remember that the science project is due next Friday
+memory.notes|Please make a note about the coaching schedule
+memory.notes|Note that my shoe size is 9
+memory.notes|Save this thought for later
+memory.notes|What reminders do I have
+memory.notes|Show my notes
+memory.notes|What did I ask you to remember about the trip
+memory.notes|Remind me to buy a gift on Saturday
+memory.notes|Add milk to my shopping list
+memory.notes|Keep this in your memory: Rohan's address changed
+memory.notes|Forget the note about the old password
+memory.notes|Remember I have a dentist visit on Tuesday
+memory.notes|Put a reminder for the library book return
+memory.notes|Take note of my new phone number
+memory.notes|Can you recall my notes on organic chemistry
+memory.notes|Write that down please
+memory.notes|Make a note for my math teacher's feedback
+memory.notes|Save the link for later reading
+memory.notes|Clear my saved notes about the fest
+memory.notes|Remind me tomorrow morning to carry my ID
+memory.notes|Note to self: practise piano today
+memory.notes|Store this idea: build a habit tracker
+memory.notes|Show me the notes containing the word budget
+memory.notes|Remember where I kept my passport
+memory.notes|Keep a log that I finished chapter 4
+coding.forge|Write a program that counts words in a file
+coding.forge|Help me fix a syntax error in my Python code
+coding.forge|Why is my function returning None
+coding.forge|Make a simple website with HTML, CSS and JavaScript
+coding.forge|Write a C program to print a pyramid pattern
+coding.forge|Implement a stack using a list
+coding.forge|Create a calculator in Python
+coding.forge|Help me understand and fix this error message
+coding.forge|Rewrite this code to be cleaner
+coding.forge|Write a function to validate an email address
+coding.forge|Write code to connect to a SQLite database
+coding.forge|Check my code for vulnerabilities
+coding.forge|Build a chatbot using Python
+coding.forge|Write a Dockerfile for my Python app
+coding.forge|Generate unit tests for this module
+coding.forge|Write a quicksort in Java
+coding.forge|Why does my loop skip the last element
+coding.forge|Create a REST API in Node
+coding.forge|Write a regular expression to match phone numbers
+coding.forge|Explain what this piece of code does
+coding.forge|Troubleshoot my npm install failing
+coding.forge|Write a game in pygame
+coding.forge|Add error handling to my script
+coding.forge|Review the files in this directory
+coding.forge|Create a Python class for a library system
+systems.atlas|How can I connect my app to the Instagram API
+systems.atlas|Design how payments flow through my backend
+systems.atlas|What is the best architecture to sync two databases
+systems.atlas|How do I integrate WhatsApp messaging into my service
+systems.atlas|Explain how to set up single sign on
+systems.atlas|Plan how my service calls external APIs and handles failures
+systems.atlas|How do I automate sending my spreadsheet data to my website
+systems.atlas|Design the architecture for a notifications system
+systems.atlas|How should the services in my system communicate
+systems.atlas|Help me connect Typeform responses to Google Sheets
+systems.atlas|Plan the data pipeline from sensors to the cloud
+systems.atlas|How do I integrate Firebase with my web app
+systems.atlas|What services do I need for a video streaming platform
+systems.atlas|Outline how to build an automation between Gmail and Trello
+systems.atlas|How would a webhook receiver be designed
+systems.atlas|Explain how to link my shop to a delivery partner API
+systems.atlas|Design the system architecture for an online exam platform
+systems.atlas|How do I add Google login to my app
+systems.atlas|Help me link two SaaS tools together
+systems.atlas|Draw up the integration plan for my startup's tools
+systems.atlas|What is the right way to authenticate API calls between my services
+systems.atlas|Plan the backend services for a food ordering app
+systems.atlas|How can I trigger an action in one app when something happens in another
+systems.atlas|Design a polling or webhook sync with an external service
+systems.atlas|Structure the API layer between my frontend and backend
+deployment.launch|Is my website ready to be published
+deployment.launch|How do I put my app on the internet
+deployment.launch|Walk me through deploying to Heroku
+deployment.launch|Check my app before I take it live
+deployment.launch|What does my project need before going to production
+deployment.launch|Help me launch my website this weekend
+deployment.launch|Deploy my Node server
+deployment.launch|Review my deployment settings
+deployment.launch|Get my project hosted
+deployment.launch|How do I set up a domain name for my site
+deployment.launch|Set up continuous deployment for my repo
+deployment.launch|Do a preflight check before release
+deployment.launch|Is my production configuration safe
+deployment.launch|What should I check after deploying my service
+deployment.launch|How do I make my API available publicly
+deployment.launch|Help me troubleshoot my failed deployment
+deployment.launch|Run through a launch checklist for my app
+deployment.launch|Put my site on the web with HTTPS
+deployment.launch|How do I roll back a bad release
+deployment.launch|Ship the new version of my app
+deployment.launch|Can I deploy my project for free
+deployment.launch|Move my app from my laptop to a server
+deployment.launch|Test whether my live site is healthy
+deployment.launch|Prepare to release my mobile app
+trading.quant|What is the Nifty doing today
+trading.quant|Analyse the Bank Nifty trend
+trading.quant|Show me the price of Wipro shares
+trading.quant|Backtest an RSI strategy
+trading.quant|How is the crypto market today
+trading.quant|Which stocks are rising today
+trading.quant|Give me an analysis of Adani stock
+none|hi
+none|hello there
+none|hey how are you
+none|thanks
+none|thank you
+none|okay
+none|ok thanks
+none|good morning
+none|good evening
+none|bye bye
+none|see you tomorrow
+none|that was funny
+none|nice
+none|cool
+none|I am happy
+none|I feel sad today
+none|what is your name
+none|are you a robot
+none|tell me about yourself
+none|do you get tired
+none|can you help me
+none|yo
+none|haha
+none|wow
+none|yes
+none|no
+none|maybe later
+none|never mind
+none|forget it
+none|just saying hi
+none|how was your day
+none|is anyone there
+none|testing
+none|what's new
+none|you are smart
+none|I love this
+none|oh okay
+none|got it
+none|I don't know
+none|let me think
+none|one second
+none|are you there

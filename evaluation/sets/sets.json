@@ -1,0 +1,27 @@
+{
+  "routing_blind_01": {
+    "kind": "tuned",
+    "author": "assistant",
+    "note": "190 everyday prompts written before any router changes; labels are the author's judgement and some are arguable (e.g. integration plans can be Planner or Atlas). Trained on in the shipped model after its first run was frozen, so current scores on it are optimistic."
+  },
+  "routing_blind_02": {
+    "kind": "heldout",
+    "author": "assistant",
+    "note": "Never trained on and never used to change rules: the only clean measurement of generalisation. Kind 'heldout' keeps the nightly job from training on it."
+  },
+  "routing_train_01": {
+    "kind": "training",
+    "author": "assistant",
+    "note": "hand-written training prompts, phrasing independent of the blind sets. Scored too, but first-run on training data says nothing about generalisation."
+  },
+  "memory_intents_01": {
+    "kind": "tuned",
+    "author": "assistant",
+    "note": "58 memory phrasings; first run 53.4% before the classifier was fixed. One label (Show my saved notes about the SAT: list -> search) was corrected afterwards because search is the right behaviour."
+  },
+  "memory_intents_02": {
+    "kind": "blind",
+    "author": "assistant",
+    "note": "39 fresh memory phrasings written AFTER the classifier fix by the same author, so a near-perfect score is expected and is weak evidence. Real phrasings dropped into evaluation/inbox are the better test."
+  }
+}

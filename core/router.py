@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 from .registry import AgentRegistry
+from . import learned_router
 
 _WORD_RE = re.compile(r"[a-z0-9_+#.-]+", re.IGNORECASE)
 
@@ -33,8 +34,11 @@ class RouteMatch:
 class CapabilityRouter:
     """Fast deterministic routing; expensive model reasoning is not required for clear tasks."""
 
-    def __init__(self, registry: AgentRegistry) -> None:
+    def __init__(self, registry: AgentRegistry, *, learned: object | None = "default") -> None:
         self.registry = registry
+        # Advisory learned fallback: used only when no keyword rule matched.
+        # Pass learned=None to disable it (the keyword rules alone).
+        self.learned = learned_router.load_default() if learned == "default" else learned
 
     def route(
         self,
@@ -91,7 +95,29 @@ class CapabilityRouter:
                     executable=spec.agent_id in (executable_ids or set()),
                 ))
         matches.sort(key=lambda item: (-item.score, not item.executable, item.name.casefold(), item.agent_id))
+        if not matches and self.learned is not None and minimum_score <= 1.0:
+            matches = self._learned_fallback(prompt, excluded, executable_ids)
         return matches[:limit]
+
+    def _learned_fallback(self, prompt: str, excluded: set[str], executable_ids: set[str] | None) -> list[RouteMatch]:
+        """Advisory only: runs when the keyword rules found nothing at all."""
+        advice = self.learned.advise(str(prompt or ""))
+        if advice is None:
+            return []
+        agent_id, confidence = advice
+        if agent_id in excluded:
+            return []
+        for spec in self.registry.list(enabled_only=True):
+            if spec.agent_id == agent_id:
+                return [RouteMatch(
+                    agent_id=spec.agent_id,
+                    name=spec.name,
+                    score=1.0,
+                    matched_terms=(f"learned:{confidence:.2f}",),
+                    capabilities=spec.capabilities,
+                    executable=spec.agent_id in (executable_ids or set()),
+                )]
+        return []
 
     @staticmethod
     def top_agent(matches: list[RouteMatch]) -> RouteMatch | None:

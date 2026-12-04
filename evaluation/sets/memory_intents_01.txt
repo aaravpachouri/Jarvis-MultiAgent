@@ -1,0 +1,58 @@
+save|Remember that my locker code is 4471
+save|Note down that the physics test moved to Thursday
+save|Save this: mom's birthday is on 12 March
+save|Remind me to call Rahul at 5pm
+save|Keep in mind that I am allergic to peanuts
+save|Add to my notes that the library closes at 8
+save|Don't forget I have a recital on Saturday
+save|Take a note: buy chart paper tomorrow
+save|Please remind me to submit the form on Monday
+save|Store that my coach's number is on the fridge
+save|Write down that the bus leaves at 7:15
+save|Jot this down: renew library card
+save|remember that I parked on level 3
+save|please note that the fees are due on the 10th
+save|put on my list: pick up the parcel
+save|Make a note that Priya's number changed
+save|Remember my favourite colour is green
+save|Set a reminder for the parent teacher meeting
+save|Save a note that the exam hall is room 204
+save|Note: send the report by Friday
+save|Don't let me forget to water the plants
+save|Write this down for later: the code for the gate is 3398
+save|Keep a note of my project ideas: habit tracker, quiz app
+save|Note that my shoe size is 9
+save|Add milk to my shopping list
+save|Remember I have a dentist visit on Tuesday
+save|Take note of my new phone number 98765
+save|Note to self: practise piano today
+save|Make a note for my maths teacher's feedback: show more steps
+save|Remind me tomorrow morning to carry my ID
+list|Show me everything I asked you to remember
+list|List my reminders
+list|Show my notes
+search|Show my saved notes about the SAT
+list|What notes do I have
+list|What are my reminders
+list|Show me all my notes
+list|What have you remembered
+search|What did I tell you about my dentist appointment
+search|What notes have I saved about chemistry
+search|Recall what I said about the locker
+search|Pull up my notes on chemistry
+search|what did I save about the chemistry practical
+search|Do you remember my locker code
+search|Find my note about the dentist
+search|What do you remember about the dentist
+search|Tell me what I asked you to remember about the practical
+search|what were my notes on the chemistry practical
+delete|Delete the note about my locker
+delete|Forget the note about the dentist
+delete|erase my note about the dentist
+delete|Remove my note about the locker
+delete|Clear my saved note about the locker
+help|Remember
+help|Save this
+help|hello
+help|What is the capital of France
+help|Write an essay about dogs

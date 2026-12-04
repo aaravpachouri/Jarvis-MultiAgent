@@ -20,9 +20,25 @@ class MemoryNotesAgent:
     _SAVE_PREFIX = re.compile(
         r"^\s*(?:please\s+)?(?:remember(?:\s+that|\s+for\s+later)?|"
         r"save(?:\s+this)?(?:\s+note)?|add\s+(?:a\s+)?note|"
-        r"make\s+a\s+note|note\s+this|write\s+this\s+down|"
-        r"store\s+this\s+note|jot\s+(?:this\s+)?down|keep\s+in\s+mind(?:\s+that)?)\s*[:,-]?\s*",
+        r"make\s+a\s+note(?:\s+(?:that|of|for))?|note\s+this|write\s+this\s+down|"
+        r"store\s+this\s+note|jot\s+(?:this\s+)?down|keep\s+in\s+mind(?:\s+that)?|"
+        r"note\s+down(?:\s+that)?|take\s+(?:a\s+)?note(?:\s+(?:of|that))?|"
+        r"keep\s+a\s+note\s+of|write\s+down(?:\s+that)?|jot\s+down(?:\s+that)?|"
+        r"store(?:\s+that)?|add\s+to\s+my\s+notes(?:\s+that)?|put\s+on\s+my\s+list|"
+        r"note\s+to\s+self|note(?:\s+that)?(?=\s*:)|note\s+that|"
+        r"set\s+a\s+reminder(?:\s+(?:for|to|that))?)\s*[:,-]?\s*",
         re.I,
+    )
+    _ADD_TO_LIST = re.compile(r"^\s*(?:please\s+)?add\s+(.+?)\s+to\s+my\s+(?:\w+\s+)?list\s*$", re.I)
+    _LIST_PATTERNS = tuple(
+        re.compile(pattern, re.I)
+        for pattern in (
+            r"\b(?:show|list|display|view)\s+(?:me\s+)?(?:all\s+)?(?:of\s+)?(?:my\s+)?(?:saved\s+)?(?:notes|reminders)\b(?!\s+(?:about|on|regarding)\b)",
+            r"\bwhat\s+have\s+you\s+remembered\b",
+            r"\bwhat\s+(?:notes|reminders)\s+do\s+i\s+have\b",
+            r"\bwhat\s+are\s+my\s+(?:notes|reminders)\b",
+            r"\b(?:show|tell)\s+me\s+everything\s+i\s+(?:asked|told)\s+you\s+to\s+remember\s*$",
+        )
     )
     _SENSITIVE = re.compile(
         r"\b(?:password|passwd|passphrase|api[\s_-]*key|secret[\s_-]*key|"
@@ -40,6 +56,9 @@ class MemoryNotesAgent:
             r"\b(?:look\s+up|check)\s+(.+?)\s+in\s+my\s+notes\b",
             r"\bsearch\s+(?:my\s+)?notes\s+(?:for\s+)?(.+)$",
             r"\bnotes?\s+(?:about|on|regarding)\s+(.+)$",
+            r"\brecall\s+what\s+i\s+(?:said|told\s+you|saved|noted)\s+(?:about|on|regarding)\s+(.+)$",
+            r"\btell\s+me\s+what\s+i\s+(?:asked|told)\s+you\s+to\s+remember\s+(?:about|on|regarding)\s+(.+)$",
+            r"\bwhat\s+notes\s+(?:have|did)\s+i\s+(?:saved|save|made|make)\s+(?:about|on|regarding)\s+(.+)$",
         )
     )
     _STOPWORDS = frozenset(
@@ -131,13 +150,21 @@ class MemoryNotesAgent:
     @classmethod
     def _classify(cls, prompt: str) -> tuple[str, str]:
         text = prompt.strip()
-        if re.search(
-            r"\b(?:show|list|display|view)\s+(?:me\s+)?(?:all\s+)?"
-            r"(?:my\s+)?(?:saved\s+)?notes\b", text, re.I,
-        ) or re.search(r"\bwhat have you remembered\b", text, re.I):
+        if any(pattern.search(text) for pattern in cls._LIST_PATTERNS):
             return "list", ""
+        # "Delete/forget/erase the note about X" is handled before saving or
+        # searching so a deletion phrase is never read as a recall request.
+        match = re.search(
+            r"^\s*(?:please\s+)?(?:forget|delete|remove|erase|clear)\s+"
+            r"(?:the\s+|my\s+)?(?:saved\s+)?notes?\s*(?:about|on|regarding)?\s*(.*)$", text, re.I,
+        )
+        if match:
+            return "delete", match.group(1).strip().strip("\"' ")
+        add = cls._ADD_TO_LIST.match(text)
+        if add:
+            return "save", f"List item: {add.group(1).strip()}"
         reminder = re.match(
-            r"^\s*(?:please\s+)?(?:remind\s+me|don'?t\s+let\s+me\s+forget)\s+"
+            r"^\s*(?:please\s+)?(?:remind\s+me|don'?t\s+let\s+me\s+forget|don'?t\s+forget)\s+"
             r"(?:to\s+|that\s+|about\s+)?(.+)$", text, re.I,
         )
         if reminder:
@@ -258,6 +285,10 @@ class MemoryNotesAgent:
                 note for note in notes
                 if note["id"].casefold() == folded or folded in note["content"].casefold()
             ]
+            if not matches:
+                # No literal match: accept term overlap, but only a single clear
+                # candidate is ever deleted (ambiguity refuses, as below).
+                matches = self._rank_notes(notes, target)
             if len(matches) != 1:
                 return {
                     "operation": "delete", "deleted": False,
