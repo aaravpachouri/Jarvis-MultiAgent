@@ -1,0 +1,190 @@
+planning.planner|I have three exams next month, help me figure out how to split my time
+planning.planner|Lay out a two week timetable for finishing my science project
+planning.planner|Can you map out the milestones for launching my startup by March
+planning.planner|What order should I tackle my homework in tonight
+planning.planner|Build me a daily routine to get fit before summer
+planning.planner|Organise my week so I can study and still go to football practice
+planning.planner|Give me a month long plan to learn guitar
+planning.planner|Break my college application into manageable pieces
+planning.planner|I need a revision schedule for chemistry finals
+planning.planner|Set up a checklist for moving to a new apartment
+planning.planner|How do I go about preparing for the SAT in 8 weeks
+planning.planner|Sequence the tasks for building a school website
+planning.planner|Come up with a weekend itinerary of study blocks
+planning.planner|Plan out my Diwali break productively
+planning.planner|Help me schedule my chapters before the board exams
+planning.planner|Outline the stages for writing my thesis
+planning.planner|Prioritise my to-do list: gym, assignment, laundry, call mom
+planning.planner|What's the game plan to improve my math grade by February
+planning.planner|Create a roadmap for becoming a data analyst
+planning.planner|Design a 5 day plan for my coding bootcamp prep
+research.athena|Why do people procrastinate, what does the evidence say
+research.athena|Analyse the advantages and drawbacks of remote learning
+research.athena|What are the main causes of the French Revolution
+research.athena|Summarise what is known about intermittent fasting
+research.athena|Explain the difference between machine learning and deep learning
+research.athena|Is nuclear energy safer than coal
+research.athena|Give me an overview of how vaccines work
+research.athena|How does inflation affect ordinary households
+research.athena|Compare React and Vue for a small project
+research.athena|What does research say about sleep and memory
+research.athena|Write a literature summary on climate change and agriculture
+research.athena|Break down how blockchain consensus works
+research.athena|Is it better to study in the morning or at night
+research.athena|Weigh up electric cars versus hybrids
+research.athena|Explain the theory of relativity simply
+research.athena|What are the health effects of energy drinks
+research.athena|Investigate whether cold showers boost immunity
+research.athena|How do neural networks learn
+research.athena|Evaluate the evidence for the Mozart effect
+research.athena|Discuss the pros and cons of homeschooling
+search.scout|Find me a cheap laptop under 50000 rupees
+search.scout|What's the weather forecast for Delhi this weekend
+search.scout|Look up the cutoff for IIT Delhi last year
+search.scout|Find the official website of the College Board
+search.scout|Who is the current prime minister of Japan
+search.scout|Search for the latest iPhone release date
+search.scout|Where can I buy a mechanical keyboard online
+search.scout|Find recent news about the Chandrayaan mission
+search.scout|Look for free online SAT practice tests
+search.scout|What time does the Noida metro close
+search.scout|Find the GitHub page for the requests library
+search.scout|Get me the docs for the pandas read_csv function
+search.scout|Check who won the cricket match yesterday
+search.scout|Find nearby coaching centers for physics
+search.scout|Locate the download page for Python 3.12
+search.scout|Where is the nearest passport office
+search.scout|Look up reviews of the Kindle Paperwhite
+search.scout|Find the best rated pizza places in Noida
+search.scout|Search the web for scholarship deadlines 2027
+search.scout|Find a link to the NCERT class 11 physics book
+documentation.scribe|Write an email to my teacher asking for an extension
+documentation.scribe|Draft a cover letter for a summer internship
+documentation.scribe|Proofread this paragraph for me
+documentation.scribe|Rewrite this text so it sounds more formal
+documentation.scribe|Turn these bullet points into a short report
+documentation.scribe|Compose a thank you note to my mentor
+documentation.scribe|Write a README for my weather app
+documentation.scribe|Summarise these meeting notes into action items
+documentation.scribe|Draft a message declining a party invitation politely
+documentation.scribe|Create release notes for version 2.0 of my app
+documentation.scribe|Write the user guide for my project
+documentation.scribe|Help me write a personal statement opening line
+documentation.scribe|Paraphrase this abstract in simpler words
+documentation.scribe|Format this essay with headings
+documentation.scribe|Write an apology email for missing the call
+documentation.scribe|Draft a recommendation request to my professor
+documentation.scribe|Write the changelog for this week's commits
+documentation.scribe|Compose a LinkedIn summary about me
+documentation.scribe|Write a complaint letter to my internet provider
+documentation.scribe|Put together an installation guide for my tool
+memory.notes|Remember that my locker code is 4471
+memory.notes|Note down that the physics test moved to Thursday
+memory.notes|What did I tell you about my dentist appointment
+memory.notes|Save this: mom's birthday is on 12 March
+memory.notes|Show me everything I asked you to remember
+memory.notes|Remind me to call Rahul at 5pm
+memory.notes|Keep in mind that I am allergic to peanuts
+memory.notes|Add to my notes that the library closes at 8
+memory.notes|Do you remember my wifi password hint
+memory.notes|Delete the note about my locker
+memory.notes|Don't forget I have a recital on Saturday
+memory.notes|List my reminders
+memory.notes|Take a note: buy chart paper tomorrow
+memory.notes|What notes have I saved about chemistry
+memory.notes|Please remind me to submit the form on Monday
+memory.notes|Store that my coach's number is on the fridge
+memory.notes|Recall what I said about the science fair
+memory.notes|Write down that the bus leaves at 7:15
+memory.notes|Jot this down: renew library card
+memory.notes|Show my saved notes about the SAT
+coding.forge|Write a Python function that reverses a linked list
+coding.forge|Why does my code throw a KeyError
+coding.forge|Fix this bug in my JavaScript loop
+coding.forge|Refactor my class to remove duplicate code
+coding.forge|Review the code in my repository for problems
+coding.forge|Write unit tests for my login function
+coding.forge|Build a simple todo app in React
+coding.forge|Explain this stack trace to me
+coding.forge|Implement binary search in C++
+coding.forge|Analyse my project folder and tell me what it does
+coding.forge|Write a script that renames all files in a folder
+coding.forge|My program crashes with a segmentation fault
+coding.forge|Optimise this SQL query
+coding.forge|Create a REST endpoint in Flask for users
+coding.forge|Make a snake game in Python
+coding.forge|Debug why my loop never ends
+coding.forge|Convert this function from Python to Java
+coding.forge|Add type hints to my module
+coding.forge|Find the bug in this recursive function
+coding.forge|Scan my codebase for unused functions
+systems.atlas|How should I connect Stripe payments to my website
+systems.atlas|Design how my app talks to the Twilio API
+systems.atlas|Plan an integration between Google Sheets and Slack
+systems.atlas|How do I set up OAuth login with Google
+systems.atlas|Map out the services for a food delivery backend
+systems.atlas|How do I send webhook events to another service
+systems.atlas|Architect a pipeline from my sensor to a dashboard
+systems.atlas|What APIs would I need to sync my calendar with Notion
+systems.atlas|Sketch the system design for a chat app
+systems.atlas|How do two microservices authenticate to each other
+systems.atlas|Explain how to wire up Zapier with my CRM
+systems.atlas|Design the data flow between my app and Supabase
+systems.atlas|Plan how my bot posts to Discord automatically
+systems.atlas|What's the best way to integrate a payment gateway in India
+systems.atlas|Outline an event driven architecture for notifications
+systems.atlas|Connect my form to a spreadsheet automatically
+systems.atlas|How would my website call the weather API securely
+systems.atlas|Lay out the integration steps for sending SMS alerts
+systems.atlas|Design an API gateway for three services
+systems.atlas|Plan the sync between my database and an external CRM
+deployment.launch|Is my app ready to go live
+deployment.launch|Put my website online on Vercel
+deployment.launch|Run a pre-launch check on my project
+deployment.launch|How do I host my Flask app for free
+deployment.launch|What do I need before shipping to production
+deployment.launch|Check my deployment config for mistakes
+deployment.launch|Help me publish my site with a custom domain
+deployment.launch|Are my environment variables set up for release
+deployment.launch|Set up automatic deploys from GitHub
+deployment.launch|Will my app survive real traffic after launch
+deployment.launch|Prepare a go-live checklist for my web app
+deployment.launch|Verify the health endpoint works after deploying
+deployment.launch|How do I move my project from localhost to the cloud
+deployment.launch|Roll out my update without downtime
+deployment.launch|Review my Dockerfile before I deploy
+deployment.launch|Is my build pipeline configured correctly
+deployment.launch|Launch my portfolio on Render
+deployment.launch|Do a release readiness review
+deployment.launch|What should I verify right after going to production
+deployment.launch|Check if my site is up and responding
+trading.quant|How is Reliance stock doing today
+trading.quant|Give me the market summary for Nifty
+trading.quant|Backtest a moving average strategy on Infosys
+trading.quant|What are the top gainers on NSE today
+trading.quant|Analyse Bitcoin price trend
+trading.quant|Should I look at Tata Motors shares
+trading.quant|Show me the daily market brief
+trading.quant|Explain the RSI indicator on HDFC Bank
+trading.quant|Is the forex market volatile this week
+trading.quant|Compare Sensex and Nifty performance this month
+none|hello
+none|how are you today
+none|thanks a lot
+none|good night
+none|tell me a joke
+none|what can you do
+none|who are you
+none|lol that's funny
+none|ok cool
+none|I'm so tired
+none|you're awesome
+none|never mind
+none|what's up
+none|help
+none|can we just chat for a bit
+none|bye
+none|I am bored
+none|sounds good
+none|hmm let me think
+none|hey there

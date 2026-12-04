@@ -98,7 +98,10 @@ class VoiceAgent:
             self._remember(prompt, response)
             return result
 
-        router = CapabilityRouter(context.runtime.registry)
+        # Keyword rules only here. The learned advisor is a last resort used
+        # when no chat model can answer (see _unrouted_fallback), so a working
+        # model still handles open-ended conversation.
+        router = CapabilityRouter(context.runtime.registry, learned=None)
         matches = router.route(
             prompt,
             limit=8,
@@ -200,46 +203,7 @@ class VoiceAgent:
                 return report
 
         if executable:
-            target = executable[0]
-            child_prompt = self._prepare_search_prompt(prompt) if target.agent_id == "search.scout" else prompt
-            child_context = {
-                "routed_by": context.agent.agent_id,
-                "matched_terms": list(target.matched_terms),
-                "conversation_history": list(self._history),
-            }
-            # For analysis of the agent network itself, Athena can use the
-            # authoritative local manifests rather than requiring Scout/network.
-            # This is context injection only: it does not change agent settings.
-            if target.agent_id == "research.athena" and self._is_local_agent_network_analysis(prompt):
-                child_context["source_material"] = self._local_agent_network_facts(context.runtime)
-                child_context["analysis_scope"] = "local_agent_manifests_and_runtime_handler_availability"
-            child = await context.delegate(
-                child_prompt,
-                agent_id=target.agent_id,
-                context=child_context,
-                requested_by=context.agent.agent_id,
-                capabilities=target.capabilities,
-                allow_fallback=True,
-            )
-            if child.succeeded:
-                output = child.output
-                if target.agent_id == "search.scout" and isinstance(output, dict):
-                    response = await self._synthesize_search_response(prompt, output)
-                else:
-                    response = output if isinstance(output, str) else self._render_output(output)
-                if target.agent_id == "research.athena" and isinstance(response, str):
-                    response = presentation.format_research(response)
-                elif target.agent_id == "documentation.scribe" and isinstance(response, str):
-                    response = presentation.format_scribe(response)
-                if target.agent_id in {"documentation.scribe", "planning.planner", "research.athena", "memory.notes"}:
-                    response = f"{presentation.specialist_header(target.name)}\n\n{response}"
-                self._remember(prompt, response)
-                return response
-            response = presentation.friendly_failure(
-                target.name, child.status.value, str(child.error or child.summary or "")
-            )
-            self._remember(prompt, response)
-            return response
+            return await self._run_single_target(prompt, executable[0], context)
 
         if matches:
             best = matches[0]
@@ -250,9 +214,101 @@ class VoiceAgent:
                 "I have not claimed the task is complete."
             )
         else:
-            response = await self._model_fallback(prompt, context)
+            response = await self._unrouted_fallback(prompt, context)
         self._remember(prompt, response)
         return response
+
+    async def _run_single_target(self, prompt: str, target: Any, context: Any) -> str:
+        """Delegate one request to one specialist and render its answer."""
+        child_prompt = self._prepare_search_prompt(prompt) if target.agent_id == "search.scout" else prompt
+        child_context = {
+            "routed_by": context.agent.agent_id,
+            "matched_terms": list(target.matched_terms),
+            "conversation_history": list(self._history),
+        }
+        # For analysis of the agent network itself, Athena can use the
+        # authoritative local manifests rather than requiring Scout/network.
+        # This is context injection only: it does not change agent settings.
+        if target.agent_id == "research.athena" and self._is_local_agent_network_analysis(prompt):
+            child_context["source_material"] = self._local_agent_network_facts(context.runtime)
+            child_context["analysis_scope"] = "local_agent_manifests_and_runtime_handler_availability"
+        child = await context.delegate(
+            child_prompt,
+            agent_id=target.agent_id,
+            context=child_context,
+            requested_by=context.agent.agent_id,
+            capabilities=target.capabilities,
+            allow_fallback=True,
+        )
+        if child.succeeded:
+            output = child.output
+            if target.agent_id == "search.scout" and isinstance(output, dict):
+                response = await self._synthesize_search_response(prompt, output)
+            else:
+                response = output if isinstance(output, str) else self._render_output(output)
+            if target.agent_id == "research.athena" and isinstance(response, str):
+                response = presentation.format_research(response)
+            elif target.agent_id == "documentation.scribe" and isinstance(response, str):
+                response = presentation.format_scribe(response)
+            if target.agent_id in {"documentation.scribe", "planning.planner", "research.athena", "memory.notes"}:
+                response = f"{presentation.specialist_header(target.name)}\n\n{response}"
+            self._remember(prompt, response)
+            return response
+        response = presentation.friendly_failure(
+            target.name, child.status.value, str(child.error or child.summary or "")
+        )
+        self._remember(prompt, response)
+        return response
+
+    async def _unrouted_fallback(self, prompt: str, context: Any) -> str:
+        """No keyword rule matched. A working chat model answers first.
+
+        If no model is configured or it fails, a learned advisor may name a
+        specialist (high confidence only, never Quant); otherwise the reply
+        says plainly what happened and what the specialists can do. Nothing
+        here ever reports an action that did not run.
+        """
+        try:
+            return await self._model_fallback(prompt, context)
+        except RuntimeError as exc:
+            model_error = str(exc)
+        advice = None
+        try:
+            from core import learned_router
+
+            advisor = learned_router.load_default()
+            advice = advisor.advise(prompt) if advisor else None
+        except Exception:  # advisory only: any failure means "no advice"
+            advice = None
+        if advice:
+            agent_id, confidence = advice
+            runtime = context.runtime
+            if agent_id in runtime.executable_agent_ids():
+                spec = runtime.registry.get(agent_id)
+                target = SimpleNamespace(
+                    agent_id=agent_id,
+                    name=spec.name,
+                    capabilities=spec.capabilities,
+                    matched_terms=(f"learned:{confidence:.2f}",),
+                )
+                return await self._run_single_target(prompt, target, context)
+        return self._offline_help(context, model_error)
+
+    @staticmethod
+    def _offline_help(context: Any, model_error: str = "") -> str:
+        names = []
+        for spec in context.runtime.registry.list(enabled_only=True):
+            if spec.agent_id != "voice.jarvis" and context.runtime.has_handler(spec.agent_id):
+                names.append(f"{spec.name}: {spec.role.split(',')[0].strip()}")
+        lines = [
+            "I couldn't match this to a specialist, and my chat model is not reachable right now, so I did not do anything with it.",
+            "",
+            "You can ask a specialist directly:",
+            *[f"- {name}" for name in names],
+            "",
+            "Try rephrasing with what you want done (plan, research, find, write, remember, code, deploy).",
+        ]
+        return "\n".join(lines)
 
     async def _model_fallback(self, prompt: str, context: Any) -> str:
         """Use an optional configured model for general conversation or missed routing.

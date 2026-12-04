@@ -1,0 +1,64 @@
+name: Self-learn (nightly)
+
+on:
+  schedule:
+    - cron: "37 21 * * *"   # about 03:07 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: self-learn
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - name: Evaluate, train a candidate, apply gates
+        run: python scripts/selflearn.py --out-dir out
+      - name: Behaviour suites and tests
+        run: |
+          python -m evaluation.behavior_eval --no-freeze
+          python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: self-learn-report
+          path: out/
+      - name: Keep one failure-report issue up to date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Self-learning: current failure patterns"
+          num=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then gh issue edit "$num" --body-file out/report.md; else gh issue create --title "$title" --body-file out/report.md; fi
+      - name: Open a pull request if the gates passed (never merges)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,sys
+          d=json.load(open("out/decision.json"))
+          open("out/open_pr","w").write("yes" if d["open_pr"] else "no")
+          PY
+          if [ "$(cat out/open_pr)" != "yes" ]; then echo "no change tonight"; exit 0; fi
+          branch="selflearn/nightly-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          cp out/first_run.json evaluation/first_run.json
+          if [ -f out/candidate_weights.json ]; then cp out/candidate_weights.json core/model/routing_weights.json; fi
+          python scripts/write_status.py || true
+          git add -A evaluation core docs
+          git commit -m "Self-learning: nightly candidate (gated, needs review)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Self-learning nightly candidate $(date -u +%F)" --body-file out/report.md

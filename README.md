@@ -140,6 +140,10 @@ node --test dashboard/tests/*.test.cjs    # dashboard tests
 - **CI** runs the suite on Ubuntu and Windows on every push and pull request ([workflow](.github/workflows/agent-network-ci.yml)). Windows runs have caught real bugs, such as timestamp ties in note ordering.
 - The test suite was grown in rounds, each one adding harder cases and fixing what they found. The round-by-round story is in the [development log](docs/DEVELOPMENT_LOG.md).
 
+## Self-learning
+
+A small learned routing advisor fills in when keyword rules and the chat model both come up empty, and a nightly job measures the system and proposes better weights as gated pull requests (never merged automatically). Honest numbers, set kinds and gates: [docs/SELF_LEARNING.md](docs/SELF_LEARNING.md) and [docs/STATUS.md](docs/STATUS.md).
+
 ## Design choices
 
 - **Capability routing over hard-coding.** Agents declare what they can do. The router matches requests to capabilities.
