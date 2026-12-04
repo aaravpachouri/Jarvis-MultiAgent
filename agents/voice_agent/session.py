@@ -12,7 +12,6 @@ from core.contracts import TaskRequest
 from .audio_interface import (
     ListenTimeout,
     SpeechNotRecognized,
-    SpeechServiceUnavailable,
     VoiceIO,
     VoiceInterfaceError,
 )

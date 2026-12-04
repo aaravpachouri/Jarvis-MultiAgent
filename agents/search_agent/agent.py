@@ -151,6 +151,10 @@ def _normalise_query(prompt: str) -> str:
 
 def _fetch_html(query: str, *, timeout: float) -> str:
     endpoint = os.getenv("JARVIS_SEARCH_ENDPOINT", SEARCH_ENDPOINT).strip() or SEARCH_ENDPOINT
+    # urlopen also speaks file: and ftp:. A misconfigured or injected endpoint
+    # must never turn search into a local file read.
+    if urlparse(endpoint).scheme.lower() not in ("http", "https"):
+        endpoint = SEARCH_ENDPOINT
     separator = "&" if "?" in endpoint else "?"
     url = f"{endpoint}{separator}q={quote_plus(query)}"
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
