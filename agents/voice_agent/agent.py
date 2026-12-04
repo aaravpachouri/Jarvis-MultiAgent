@@ -760,7 +760,7 @@ class VoiceAgent:
                 if token not in {
                     "official", "documentation", "current", "stable", "release", "requirements",
                     "compatibility", "research", "about", "using", "through", "find", "sources",
-                    "source", "primary", "first-party", "version", "information", "information",
+                    "source", "primary", "first-party", "version", "information",
                 }
             }
             relevant_primary = False
@@ -1687,7 +1687,7 @@ class VoiceAgent:
             "Coordinator-collected local source evidence (paths and symbols are derived from existing files):\n" + str(source_evidence.get("text", ""))[:8000],
             "Source-inspection evidence validation: " + ("validated" if inspection_validation["valid"] else "unverified") + ". " + inspection_validation["reason"],
             f"Local source inspection result (agent={inspection_agent or 'not selected'}):\n" + outputs["inspection"][:12000],
-            f"Test execution result:\n" + outputs["tests"][:6000],
+            "Test execution result:\n" + outputs["tests"][:6000],
             "Plan output:\n" + outputs["plan"][:3000],
         ]
         analysis = await stage(
