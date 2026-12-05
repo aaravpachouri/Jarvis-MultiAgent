@@ -124,6 +124,11 @@ class DocumentationAgent:
                 material[key] = value
 
         doc_type = self._document_type(prompt)
+        derived = self._prompt_facts(prompt, doc_type, material)
+        for key, value in derived.items():
+            if key == "title" and any(material.get(k) for k in ("title", "subject", "project_name")):
+                continue
+            material.setdefault(key, value)
         title = self._first_text(material.get("title"), material.get("subject"), material.get("project_name"), doc_type.title())
         if doc_type in {"email", "report", "meeting notes", "proposal", "notes"}:
             return self._draft_general_document(doc_type, title, prompt, material)
@@ -259,6 +264,8 @@ class DocumentationAgent:
                         "",
                     ])
                     missing.append("purpose_or_body_or_key_points")
+            if material.get("_derived_from_prompt"):
+                missing.extend(["recipient_email_address", "sender_name"])
             lines.extend([cls._first_text(material.get("closing"), "Best regards,"), cls._first_text(material.get("sender"), "[Your name]")])
         else:
             lines.extend([f"# {title}", "", f"> Draft type: {doc_type}. Generated only from supplied context; not independently verified."])
@@ -299,6 +306,160 @@ class DocumentationAgent:
             "source_material_count": len(cls._as_lines(material.get("source_material"))),
             "summary": f"Scribe generated a {doc_type} draft; no files were written.",
         }
+
+    _PURPOSE_RE = re.compile(
+        r"\b(?P<verb>asking|requesting|thanking|telling|saying|informing|explaining|inviting|reminding|confirming|apologi[sz]ing|congratulating|notifying|letting)\b\s+(?P<rest>.+?)\s*[.!?]?\s*$",
+        re.I,
+    )
+    _RECIPIENT_RE = re.compile(
+        r"\b(?:email|e-mail|mail|message|note|write|letter)\s+(?:to|for)\s+(?P<who>.+?)(?=\s+(?:asking|requesting|thanking|telling|saying|informing|explaining|inviting|reminding|confirming|apologi[sz]ing|congratulating|notifying|letting|about|regarding|to ask|to tell|to say|that|for|because)\b|[.!?]?\s*$)",
+        re.I,
+    )
+
+    @classmethod
+    def _prompt_facts(cls, prompt: str, doc_type: str, material: Mapping[str, Any]) -> dict[str, Any]:
+        """Pull facts the user stated in the request itself.
+
+        Only words the user wrote are reused (re-phrased into first person where
+        needed). Nothing is invented; anything not stated stays a placeholder.
+        """
+        text = " ".join(str(prompt or "").split())
+        if doc_type == "email":
+            return cls._email_facts(text, material)
+        if doc_type == "meeting notes":
+            return cls._meeting_facts(text)
+        if doc_type == "release notes":
+            return cls._release_facts(text)
+        if doc_type in {"proposal", "readme", "report"}:
+            named = re.search(r"\b(?:for|on|of)\s+(?:a|an|the|my|our)?\s*(?P<what>[^.:;!?]{3,70})$", text, re.I)
+            if named:
+                what = named.group("what").strip()
+                label = {"proposal": "Proposal", "readme": "", "report": "Report"}[doc_type]
+                return {"title": f"{label}: {what}" if label else what[:1].upper() + what[1:]}
+        return {}
+
+    @classmethod
+    def _email_facts(cls, text: str, material: Mapping[str, Any]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        who = cls._RECIPIENT_RE.search(text)
+        recipient = ""
+        if who:
+            recipient = who.group("who").strip(" ,.")
+            if recipient and len(recipient) <= 60 and not recipient.startswith("["):
+                titled = re.search(r"\b(?:Dr|Prof|Professor|Mr|Mrs|Ms|Mx)\.?\s+[A-Z]\w+(?:\s+[A-Z]\w+)?", recipient)
+                named = re.match(r"^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?$", recipient)
+                if titled:
+                    out["salutation"] = f"Hello {titled.group(0)},"
+                elif named:
+                    out["salutation"] = f"Hello {recipient},"
+                else:
+                    out["salutation"] = "Hello,"
+                out["recipient"] = f"{recipient} (email address needed)"
+            else:
+                recipient = ""
+        if material.get("body") or material.get("purpose") or material.get("message") or material.get("key_points"):
+            return out
+        match = cls._PURPOSE_RE.search(text)
+        if not match:
+            return out
+        verb = match.group("verb").lower()
+        rest = match.group("rest").strip(" ,.;:")
+        if not rest or len(rest) > 200 or rest.startswith("["):
+            return out
+        rest = re.sub(r"^that\s+", "", rest, flags=re.I) if verb in {"telling", "saying", "informing", "notifying"} else rest
+        if verb == "asking":
+            sentence = f"I'm writing to ask {rest}."
+            bare = re.sub(r"^for\s+", "", rest, flags=re.I)
+            subject = f"Question: {re.sub(r'^about\s+', '', rest, flags=re.I)}" if re.match(r"about\b", rest, re.I) else f"Request: {bare}"
+        elif verb == "requesting":
+            sentence = f"I'm writing to request {rest}."
+            subject = f"Request: {rest}"
+        elif verb == "thanking":
+            thanks = re.sub(r"^(?:him|her|them|you)\s+", "", rest, flags=re.I)
+            sentence = f"Thank you {thanks}." if thanks.lower().startswith("for") else f"Thank you for {thanks}."
+            subject = "Thank you"
+        elif verb in {"telling", "saying", "informing", "notifying", "letting"}:
+            rest = re.sub(r"^(?:him|her|them|you)\s+(?:that\s+)?", "", rest, flags=re.I)
+            rest = re.sub(r"^know\s+(?:that\s+)?", "", rest, flags=re.I)
+            sentence = f"I wanted to let you know that {rest}."
+            subject = rest[:1].upper() + rest[1:]
+        elif verb == "explaining":
+            sentence = f"I wanted to explain {rest}."
+            subject = "Explanation"
+        elif verb == "inviting":
+            sentence = f"I'd like to invite {rest}."
+            subject = "Invitation"
+        elif verb == "reminding":
+            sentence = f"This is a reminder {rest}."
+            subject = "Reminder"
+        elif verb == "confirming":
+            sentence = f"I'm writing to confirm {rest}."
+            subject = f"Confirming {rest}"
+        elif verb == "congratulating":
+            sentence = f"Congratulations {rest}."
+            subject = "Congratulations"
+        else:
+            sentence = f"I'm sorry {rest}."
+            subject = "Apology"
+        if len(subject) > 70:
+            subject = subject[:67].rstrip() + "..."
+        if re.search(r"\bfollow[- ]?up\b", text, re.I):
+            subject = "Follow-up: " + subject
+        out["body"] = sentence[0].upper() + sentence[1:]
+        out["subject"] = subject
+        out["_derived_from_prompt"] = True
+        return out
+
+    @staticmethod
+    def _split_items(text: str) -> list[str]:
+        parts = re.split(r"\s*(?:;|,\s*(?:and\s+)?|\s+and\s+(?=(?:we|[A-Z][a-z]+\s+will|[a-z]+\b)))\s*", text)
+        return [p.strip(" .") for p in parts if p and p.strip(" .")]
+
+    @classmethod
+    def _meeting_facts(cls, text: str) -> dict[str, Any]:
+        match = re.search(r"\bmeeting\s+(?:notes|minutes)\s+(?:for|of|from)\s+(?P<topic>[^:]+?)\s*:\s*(?P<body>.+)$", text, re.I)
+        if not match:
+            return {}
+        topic = re.sub(r"^(?:our|the|my)\s+", "", match.group("topic").strip(), flags=re.I)
+        items = cls._split_items(match.group("body"))
+        decisions, actions, points = [], [], []
+        for item in items:
+            decided = re.match(r"(?:we|everyone|the team)\s+(?:agreed|decided)\s+(?:to|on|that)\s+(.+)$", item, re.I)
+            assigned = re.match(r"([A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*)?)\s+(?:will|is going to|to)\s+(.+)$", item)
+            if decided:
+                decisions.append(decided.group(1))
+            elif assigned:
+                actions.append(f"{assigned.group(1)}: {assigned.group(2)}")
+            else:
+                points.append(item)
+        out: dict[str, Any] = {"title": f"Meeting Notes: {topic}"}
+        if decisions:
+            out["decisions"] = decisions
+        if actions:
+            out["action_items"] = actions
+        if points:
+            out["key_points"] = points
+        out["purpose"] = f"Notes from the {topic}."
+        return out
+
+    @classmethod
+    def _release_facts(cls, text: str) -> dict[str, Any]:
+        ver = re.search(r"\b(?:version|v)\s*(\d+(?:\.\d+)*)", text, re.I)
+        match = re.search(r"\b(?:which|that|with|including|:)\s+(?P<body>.+)$", text, re.I)
+        if not match:
+            return {}
+        items = []
+        for item in cls._split_items(match.group("body")):
+            item = re.sub(r"^(?:adds?|added)\s+", "Added ", item, flags=re.I)
+            item = re.sub(r"^(?:fix(?:es|ed)?)\s+", "Fixed ", item, flags=re.I)
+            item = re.sub(r"^(?:removes?|removed)\s+", "Removed ", item, flags=re.I)
+            item = re.sub(r"^(?:improves?|improved)\s+", "Improved ", item, flags=re.I)
+            item = re.sub(r"^(?:updates?|updated)\s+", "Updated ", item, flags=re.I)
+            items.append(item[0].upper() + item[1:])
+        out: dict[str, Any] = {"features": items, "summary": "Changes in this release, as described in the request."}
+        if ver:
+            out["title"] = f"Release Notes {ver.group(1)}"
+        return out
 
     @staticmethod
     def _prompt_topic(prompt: str) -> str:
