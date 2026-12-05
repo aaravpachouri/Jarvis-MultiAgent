@@ -1,0 +1,11 @@
+# expected_deadline_or_none | prompt   (year resolved against run date; 'none' = no deadline should be invented)
+none | Plan how I should learn guitar
+none | Help me organise my study for chemistry
+none | Make a plan to clean my room
+12-20 | Plan my physics revision, due by Dec 20
+12-31 | Plan the school project, deadline 31 December
+01-15 | Plan my SAT prep by January 15
+none | Plan a birthday party for my friend
+03-01 | I need a plan to finish my portfolio by March 1
+none | Break down building a personal website into steps
+none | How do I get fit this semester
